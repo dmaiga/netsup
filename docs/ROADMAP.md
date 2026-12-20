@@ -9,19 +9,19 @@ Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que s
 ## En cours
 
 ### Phase 0 : sécuriser l'existant
-- [ ] F1 : `@login_required` sur les vues de gestion des comptes
-- [ ] F2 : contrôle de rôle centralisé (décorateur ou mixin) sur tout le backoffice
-- [ ] Tests de permission par rôle sur chaque vue (anonyme, superviseur, administration, direction)
-- [ ] F5 : actions d'écriture en POST (désactivation, suppression, retrait d'affectation, résolution d'incident)
-- [ ] F6 : démarrage refusé sans `SECRET_KEY` hors debug ; `URL_QR` lu dans l'environnement
-- [ ] F8 : réglages HTTPS (HSTS, redirection SSL, cookies sécurisés)
-- [ ] F11 : validation par formulaire dans `admin_site_detail` et `couverture_hebdo`
-- [ ] F13 : retirer les données personnelles réelles et le mot de passe faible des commandes d'amorçage ; supprimer les commandes `old_seed_*`
+- [x] F1 : `@login_required` sur les vues de gestion des comptes
+- [x] F2 : contrôle de rôle centralisé (décorateur ou mixin) sur tout le backoffice
+- [x] Tests de permission par rôle sur chaque vue (anonyme, superviseur, administration, direction)
+- [x] F5 : actions d'écriture en POST (désactivation, suppression, retrait d'affectation, résolution d'incident)
+- [x] F6 : démarrage refusé sans `SECRET_KEY` hors debug ; `URL_QR` lu dans l'environnement
+- [x] F8 : réglages HTTPS (HSTS, redirection SSL, cookies sécurisés)
+- [x] F11 : validation par formulaire dans `admin_site_detail` et `couverture_hebdo`
+- [x] F13 : retirer les données personnelles réelles et le mot de passe faible des commandes d'amorçage ; supprimer les commandes `old_seed_*`
 
 ## Ensuite
 
 ### Phase 1 : socle technique
-- [ ] F3 : Django 5.2 LTS, sqlparse et setuptools à jour ; `check --deploy` propre
+- [x] F3 : Django 5.2 LTS, sqlparse, setuptools et Pillow à jour ; `check --deploy` propre (sauf HSTS des sous-domaines, volontaire)
 - [ ] `ruff check --fix` sur tout le code, retrait de `tomlkit`
 - [ ] CI : ruff et pip-audit en plus des tests
 - [ ] pytest-django
