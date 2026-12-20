@@ -11,7 +11,9 @@ Monolithe Django. Aujourd'hui : les superviseurs font les visites de contrôle d
 - controles : formulaire de contrôle avec pointage nominal, historique, scan QR.
 - Flux principal : le superviseur ouvre un site (liste ou QR code), saisit le contrôle et le pointage ; le contrôle alimente les vues de la direction.
 - Stockage des fichiers : système de fichiers (media/) en développement, stockage objet ultérieurement.
-- Apps cibles : vitrine, devis, controles, sites, rapports, puis rh. Les apps users, sites et controles existent.
+- Apps cibles : vitrine, devis, controles, sites, rapports, puis rh. Existent : users, sites, controles, vitrine (site public, messages de contact) et devis (demandes de devis).
+- Site public à la racine (`/`), connexion de l'espace pro à `/connexion/`. Contenu provisoire dans vitrine/contenu.py.
+- Demande de devis ou message reçu : enregistrement, puis e-mail de notification envoyé par la file de tâches.
 - PWA : seul le parcours « faire un contrôle » fonctionne hors ligne (Dexie.js), synchronisé par l'API DRF sous /api/v1/ ; le reste passe par le rendu serveur et HTMX.
 
 ## Règles métier et rôles

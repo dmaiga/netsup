@@ -12,6 +12,7 @@ Niveaux : Public, Interne, Confidentiel, Restreint.
 | Profils RH (contrat, salaire, numéros INPS et AMO) | <à renseigner> |
 | Contrôles et pointages (présences, motifs d'absence, GPS, photos) | <à renseigner> |
 | Sites (nom, client, adresse, QR code) | <à renseigner> |
+| Demandes de devis et messages de contact du site public (identité, e-mail, téléphone, besoin) | <à renseigner> |
 
 - Chaque jeu de données est rattaché à un niveau, noté par écrit : à évaluer
 - Confidentiel et restreint absents des logs, messages d'erreur et URL : à évaluer

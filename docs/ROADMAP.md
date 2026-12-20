@@ -48,15 +48,19 @@ Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que s
 - [x] Réécriture des templates daisyUI existants en Basecoat (coût accepté au journal)
 
 ### Phase 3 : site vitrine et demande de devis
-- [ ] Apps `vitrine` et `devis` ; site vitrine sur le domaine principal
-- [ ] Contenu du site vitrine : <à renseigner : pages, textes, services présentés>
-- [ ] Formulaire de devis : champs à renseigner par le propriétaire, champ piège anti-robots, limite de débit
-- [ ] E-mail de confirmation et de notification par la file de tâches ; choix du fournisseur d'e-mail transactionnel
-- [ ] Classification des données de devis dans SECURITY section 1
+- [x] Apps `vitrine` et `devis` ; site public à la racine, connexion déplacée à `/connexion/`
+- [x] Pages accueil, devis, contact, remerciement, données personnelles
+- [x] Formulaires de devis et de contact : prénom, nom, e-mail, téléphone, besoin ; champ piège anti-robots, 5 envois par heure et par adresse IP
+- [x] Notification par e-mail via la file de tâches (destinataires : NOTIFICATIONS_EMAIL)
+- [ ] Remplacer le contenu provisoire de vitrine/contenu.py (coordonnées, textes, services) par les informations de NETSUP
+- [ ] Valider le texte de la page « Données personnelles »
+- [ ] Choisir le fournisseur d'e-mail transactionnel et renseigner les variables EMAIL_*
+- [ ] Classer les données de devis et de contact dans SECURITY section 1
+- [ ] Servir le site public sur le domaine principal et l'espace pro sur un sous-domaine (configuration Nginx)
 
 ### Phase 4 : backoffice d'exploitation
 - [ ] Backoffice sur un sous-domaine, en HTMX
-- [ ] Traitement des devis reçus : <à renseigner : statuts et circuit de traitement>
+- [ ] Traitement des devis reçus : écran du backoffice ; statuts provisoires nouvelle, en cours, traitée (consultables dès maintenant dans /admin/) <à renseigner : circuit de traitement>
 - [ ] Tableaux rendus par le serveur (tri, filtres, pagination)
 - [ ] Tableaux de bord ECharts (couverture, présence, incidents, qualité)
 - [ ] Écran d'activité des superviseurs
