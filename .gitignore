@@ -1,6 +1,5 @@
 
 .env
-docs/
 .coverage
 
 
@@ -59,3 +58,11 @@ Thumbs.db
 # -----------------
 *.zip
 *.tar.gz
+
+# -----------------
+# BASES LOCALES ET CLES
+# -----------------
+*.sqlite3
+*.db
+*.key
+*.pem
