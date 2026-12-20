@@ -17,9 +17,7 @@ class BaseAcces(TestCase):
         cls.autre_superviseur = User.objects.create_user(
             username="sup2", telephone="70000005", role="superviseur", password="mdp-test-1"
         )
-        cls.admin = User.objects.create_user(
-            username="adm", telephone="70000002", role="admin", password="mdp-test-1"
-        )
+        cls.admin = User.objects.create_user(username="adm", telephone="70000002", role="admin", password="mdp-test-1")
         cls.direction = User.objects.create_user(
             username="dir", telephone="70000003", role="direction", password="mdp-test-1"
         )

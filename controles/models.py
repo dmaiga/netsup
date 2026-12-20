@@ -1,11 +1,10 @@
-#controles/models
+# controles/models
 from django.conf import settings
 from django.db import models
 
 
 class ControleSite(models.Model):
-
-    site = models.ForeignKey('sites.Site', on_delete=models.CASCADE)
+    site = models.ForeignKey("sites.Site", on_delete=models.CASCADE)
     superviseur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
     date = models.DateTimeField(auto_now_add=True)
@@ -18,10 +17,10 @@ class ControleSite(models.Model):
     techniciens_absents = models.IntegerField()
 
     ETAT_CHOICES = [
-        ('tres_propre', 'Très propre'),
-        ('propre', 'Propre'),
-        ('moyen', 'Moyen'),
-        ('mauvais', 'Mauvais'),
+        ("tres_propre", "Très propre"),
+        ("propre", "Propre"),
+        ("moyen", "Moyen"),
+        ("mauvais", "Mauvais"),
     ]
 
     etat_proprete = models.CharField(max_length=20, choices=ETAT_CHOICES)
@@ -34,8 +33,8 @@ class ControleSite(models.Model):
 
     observations = models.TextField(blank=True)
 
-    photo_site = models.ImageField(upload_to='sites/', blank=True, null=True)
-    photo_presence = models.ImageField(upload_to='presence/', blank=True, null=True)
+    photo_site = models.ImageField(upload_to="sites/", blank=True, null=True)
+    photo_presence = models.ImageField(upload_to="presence/", blank=True, null=True)
 
     def __str__(self):
         return f"{self.site} - {self.date}"
@@ -52,33 +51,26 @@ class PointageAgent(models.Model):
     Enregistrement nominal du pointage d'un agent lors d'un contrôle.
     Créé automatiquement pour chaque agent affecté au site au moment du contrôle.
     """
+
     MOTIF_ABSENCE = [
-        ('', '—'),
-        ('retard', 'Retard'),
-        ('absent_np', 'Absent non prévenu'),
-        ('absent_prev', 'Absent prévenu'),
-        ('conge', 'Congé'),
-        ('maladie', 'Maladie'),
-        ('autre', 'Autre'),
+        ("", "—"),
+        ("retard", "Retard"),
+        ("absent_np", "Absent non prévenu"),
+        ("absent_prev", "Absent prévenu"),
+        ("conge", "Congé"),
+        ("maladie", "Maladie"),
+        ("autre", "Autre"),
     ]
 
-    controle = models.ForeignKey(
-        ControleSite,
-        on_delete=models.CASCADE,
-        related_name='pointages'
-    )
-    technicien = models.ForeignKey(
-        'users.Technicien',
-        on_delete=models.CASCADE,
-        related_name='pointages'
-    )
+    controle = models.ForeignKey(ControleSite, on_delete=models.CASCADE, related_name="pointages")
+    technicien = models.ForeignKey("users.Technicien", on_delete=models.CASCADE, related_name="pointages")
     present = models.BooleanField(default=True)
-    motif_absence = models.CharField(max_length=20, choices=MOTIF_ABSENCE, blank=True, default='')
+    motif_absence = models.CharField(max_length=20, choices=MOTIF_ABSENCE, blank=True, default="")
     commentaire = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        unique_together = ('controle', 'technicien')
-        ordering = ['technicien__nom', 'technicien__prenom']
+        unique_together = ("controle", "technicien")
+        ordering = ["technicien__nom", "technicien__prenom"]
 
     def __str__(self):
         statut = "présent" if self.present else f"absent ({self.motif_absence})"

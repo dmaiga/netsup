@@ -5,7 +5,6 @@ User = get_user_model()
 
 
 class PhoneBackend(ModelBackend):
-
     def authenticate(self, request, username=None, password=None, **kwargs):
 
         phone = kwargs.get("telephone") or username

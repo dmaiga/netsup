@@ -5,6 +5,7 @@ from sites.models import Site
 
 User = get_user_model()
 
+
 class Command(BaseCommand):
     help = "Crée la liste initiale des sites pour un superviseur existant, identifié par son téléphone"
 
@@ -49,14 +50,10 @@ class Command(BaseCommand):
         for data in sites_data:
             site, created = Site.objects.update_or_create(
                 nom=data["nom"],
-                superviseur=superviseur,  
-                defaults={
-                    "adresse": "Lieu non défini",
-                    "nombre_techniciens_prevus": data["eff"],
-                    "actif": True
-                }
+                superviseur=superviseur,
+                defaults={"adresse": "Lieu non défini", "nombre_techniciens_prevus": data["eff"], "actif": True},
             )
-        
+
             if created:
                 count += 1
         self.stdout.write(self.style.SUCCESS(f" Terminé : {count} nouveaux sites créés pour Cissé sur 20."))

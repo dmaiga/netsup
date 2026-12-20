@@ -21,7 +21,6 @@ def controle_site(request, site_id):
     # Agents actuellement affectés à ce site (via AffectationAgent M2M)
     agents = site.get_agents_actifs()
 
-
     if request.method == "POST":
         form = ControleSiteForm(request.POST, request.FILES, site=site)
         pointage_formset = build_pointage_formset(agents, data=request.POST)
@@ -35,10 +34,7 @@ def controle_site(request, site_id):
 
         if form.is_valid() and pointage_valide:
             # Calcul du nombre présents depuis le pointage nominal
-            nb_presents = sum(
-                1 for f in pointage_formset
-                if f.cleaned_data.get("present")
-            )
+            nb_presents = sum(1 for f in pointage_formset if f.cleaned_data.get("present"))
             nb_prevus = site.nombre_techniciens_prevus or agents.count()
 
             controle = form.save(commit=False)
@@ -69,7 +65,9 @@ def controle_site(request, site_id):
                     commentaire=cd.get("commentaire", ""),
                 )
 
-            messages.success(request, f"Contrôle enregistré pour {site.nom} — {nb_presents} présent(s) sur {nb_prevus} prévu(s).")
+            messages.success(
+                request, f"Contrôle enregistré pour {site.nom} — {nb_presents} présent(s) sur {nb_prevus} prévu(s)."
+            )
             return redirect("superviseur_sites")
 
     else:
@@ -84,7 +82,7 @@ def controle_site(request, site_id):
             "site": site,
             "agents": agents,
             "pointage_formset": pointage_formset,
-        }
+        },
     )
 
 
@@ -92,37 +90,26 @@ def controle_site(request, site_id):
 def controle_list(request):
     controles_list = ControleSite.objects.filter(superviseur=request.user)
 
-    filtre = request.GET.get('filter')
-    if filtre == 'incidents':
+    filtre = request.GET.get("filter")
+    if filtre == "incidents":
         controles_list = controles_list.filter(incident=True)
-    elif filtre == 'semaine':
+    elif filtre == "semaine":
         une_semaine_ago = timezone.now() - timedelta(days=7)
         controles_list = controles_list.filter(date__gte=une_semaine_ago)
 
     controles_list = controles_list.order_by("-date")
 
     paginator = Paginator(controles_list, 10)
-    page_number = request.GET.get('page')
+    page_number = request.GET.get("page")
     controles = paginator.get_page(page_number)
 
-    return render(
-        request,
-        "controle/controle_list.html",
-        {
-            "controles": controles,
-            "current_filter": filtre
-        }
-    )
+    return render(request, "controle/controle_list.html", {"controles": controles, "current_filter": filtre})
 
 
 @superviseur_requis
 def controle_detail(request, pk):
-    controle = get_object_or_404(
-        ControleSite,
-        pk=pk,
-        superviseur=request.user
-    )
-    pointages = controle.pointages.select_related('technicien').order_by('technicien__nom')
+    controle = get_object_or_404(ControleSite, pk=pk, superviseur=request.user)
+    pointages = controle.pointages.select_related("technicien").order_by("technicien__nom")
 
     return render(
         request,
@@ -130,7 +117,7 @@ def controle_detail(request, pk):
         {
             "controle": controle,
             "pointages": pointages,
-        }
+        },
     )
 
 
