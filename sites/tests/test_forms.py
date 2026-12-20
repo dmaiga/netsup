@@ -1,11 +1,7 @@
 from django.test import TestCase
 
+from sites.forms import SiteForm, SuperviseurSiteForm
 from users.models import User
-
-from sites.forms import (
-    SiteForm,
-    SuperviseurSiteForm
-)
 
 
 class SiteFormTest(TestCase):

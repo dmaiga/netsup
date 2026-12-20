@@ -1,24 +1,13 @@
-from users.permissions import backoffice_requis, superviseur_requis
-from django.views.decorators.http import require_POST
 # sites/views_superviseur.py
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from sites.models import AffectationAgent, Site
+from users.forms import AffectationTechnicienForm
+from users.permissions import superviseur_requis
 
 from .forms import SuperviseurSiteForm
-from django.shortcuts import get_object_or_404
-
-from .models import Site
-from django.utils import timezone
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
-
-
-from django.shortcuts import get_object_or_404
-
-from sites.models import Site, AffectationAgent
-
-
 
 
 @superviseur_requis
@@ -93,9 +82,6 @@ def site_detail(request, site_id):
         'sites/superviseur/site_detail.html',
         context
     )
-
-
-from users.forms import AffectationTechnicienForm
 
 
 @superviseur_requis

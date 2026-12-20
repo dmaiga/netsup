@@ -1,15 +1,11 @@
-#models/users 
+from datetime import datetime
+
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import UserManager as DjangoUserManager
-from django.db import models
-from tomlkit import datetime
-from datetime import datetime
-
-from django.db import transaction
-from datetime import datetime
-    
+from django.db import models, transaction
 
 from sites.models import Site
+
 
 class UserManager(DjangoUserManager):
 
@@ -130,6 +126,9 @@ class Conge(models.Model):
     motif = models.CharField(max_length=100)
 
     valide = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Congé {self.technicien} du {self.date_debut} au {self.date_fin}"
 
 class ProfilRH(models.Model):
     technicien = models.OneToOneField(Technicien, on_delete=models.CASCADE, related_name="rh")

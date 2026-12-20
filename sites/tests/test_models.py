@@ -1,8 +1,7 @@
 from django.test import TestCase
 
-from users.models import User, Technicien
-
-from sites.models import Site, AffectationAgent
+from sites.models import AffectationAgent, Site
+from users.models import Technicien, User
 
 
 class SiteModelTest(TestCase):

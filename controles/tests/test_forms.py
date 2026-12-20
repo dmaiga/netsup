@@ -1,13 +1,8 @@
 from django.test import TestCase
 
-from users.models import User, Technicien
-
+from controles.forms import ControleSiteForm, build_pointage_formset
 from sites.models import Site
-
-from controles.forms import (
-    ControleSiteForm,
-    build_pointage_formset
-)
+from users.models import Technicien, User
 
 
 class ControleSiteFormTest(TestCase):

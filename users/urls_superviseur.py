@@ -4,7 +4,6 @@ from django.urls import path
 
 from . import views_superviseur
 
-
 urlpatterns = [
 
     path(

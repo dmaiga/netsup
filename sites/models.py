@@ -1,12 +1,13 @@
 #site/models
-from django.db import models
-import qrcode
-from io import BytesIO
-from django.core.files import File
-from django.conf import settings
 import re
-from django.db import transaction
+from io import BytesIO
+
+import qrcode
+from django.conf import settings
+from django.core.files import File
+from django.db import models, transaction
 from django.utils.text import slugify
+
 
 class Site(models.Model):
     nom = models.CharField(max_length=200)

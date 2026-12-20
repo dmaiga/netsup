@@ -1,17 +1,9 @@
-from users.permissions import backoffice_requis, superviseur_requis
 # users/views_superviseur.py
-
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
-from django.shortcuts import get_object_or_404
-
-from sites.models import Site, AffectationAgent
-
-
-from django.utils import timezone
+from django.shortcuts import get_object_or_404, redirect, render
 
 from users.forms import TechnicienTerrainForm
 from users.models import Technicien
+from users.permissions import superviseur_requis
 
 
 @superviseur_requis

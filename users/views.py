@@ -1,47 +1,18 @@
-from users.permissions import backoffice_requis, superviseur_requis
-from django.views.decorators.http import require_POST
-from django.shortcuts import render, get_object_or_404,redirect
-from django.contrib.auth import authenticate, login,logout
-from django.contrib.auth.decorators import login_required
+from datetime import datetime, timedelta
+
 from django.contrib import messages
- 
+from django.contrib.auth import authenticate, login, logout
+from django.core.paginator import Paginator
+from django.db.models import Count, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
-from sites.models import Site,AffectationAgent
-from controles.models import ControleSite
-
-from users.models import User,Technicien
+from controles.models import ControleSite, PointageAgent
+from sites.models import Site
 from users.forms import UserForm
-
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from controles.models import ControleSite
-
-from django.db.models import Count, Sum
-from datetime import datetime, timedelta
-
-from django.core.paginator import Paginator
-from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Count
-
-from django.db.models import Sum, Count, Q
-from django.utils import timezone
-from datetime import timedelta
-
-from django.core.paginator import Paginator
-from django.db.models import Q
-from django.core.paginator import Paginator
-from itertools import chain
-
-
-from controles.models import PointageAgent
-from django.db.models import Avg, FloatField, ExpressionWrapper, F
-from django.db.models import Count, Q
-from datetime import datetime, timedelta
-from django.utils import timezone
-from django.db.models import Q, Count
-from django.db.models import Q
-from django.utils import timezone
-from datetime import datetime
+from users.models import Technicien, User
+from users.permissions import backoffice_requis, superviseur_requis
 
 
 def redirect_dashboard(user):
@@ -406,7 +377,6 @@ def couverture_hebdo(request):
         'debut_semaine': debut_semaine,
         'fin_semaine': fin_semaine,
         'query': query,
-        'sup_id': sup_id,
         'tous_superviseurs': tous_superviseurs,
         'stats': {
             'objectif': objectif_total,
@@ -562,9 +532,10 @@ def rapport_presence(request):
     Rapport présence avec navigation temporelle (semaine / mois)
     """
 
-    from django.db.models import Count, Sum, Case, When, IntegerField
-    from datetime import datetime, timedelta
     import calendar
+    from datetime import datetime, timedelta
+
+    from django.db.models import Case, Count, IntegerField, Sum, When
 
     # 🔹 paramètres
     type_periode = request.GET.get('type', 'semaine')  # semaine | mois
@@ -616,7 +587,6 @@ def rapport_presence(request):
 
     stats_agents = list(stats_agents)
     tech_ids = [row['technicien__id'] for row in stats_agents]
-    from users.models import Technicien
     
     techniciens = Technicien.objects.filter(id__in=tech_ids).prefetch_related(
         'affectations__site__superviseur'

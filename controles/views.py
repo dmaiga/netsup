@@ -1,18 +1,17 @@
-from users.permissions import backoffice_requis, superviseur_requis
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from datetime import timedelta
-from django.core.paginator import Paginator
 
 from controles.forms import ControleSiteForm, build_pointage_formset
 from controles.models import ControleSite, PointageAgent
 from sites.models import Site
-
-from users.models import User,Technicien
+from users.models import Technicien
+from users.permissions import superviseur_requis
 
 
 @superviseur_requis

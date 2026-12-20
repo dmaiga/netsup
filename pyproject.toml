@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "SIM"]
+# DJ001 : null=True sur adresse et client_nom, à reprendre par migration ; DJ012 : ordre des méthodes, cosmétique
+ignore = ["E501", "DJ001", "DJ012"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "netsup.settings"
+python_files = ["test_*.py"]
+addopts = "-q"

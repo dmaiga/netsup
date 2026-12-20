@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import formset_factory
+
 from controles.models import ControleSite, PointageAgent
-from users.models import User,Technicien
 
 
 class ControleSiteForm(forms.ModelForm):

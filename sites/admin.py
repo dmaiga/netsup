@@ -1,7 +1,7 @@
 from django.contrib import admin
-from sites.models import Site,  AffectationAgent
 
-from users.models import User,Technicien
+from sites.models import AffectationAgent, Site
+
 
 @admin.register(Site)
 class SiteAdmin(admin.ModelAdmin):

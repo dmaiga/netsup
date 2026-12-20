@@ -1,16 +1,8 @@
 from django.test import TestCase
 
-from users.models import User, Technicien
-
-from sites.models import (
-    Site,
-    AffectationAgent
-)
-
-from controles.models import (
-    ControleSite,
-    PointageAgent
-)
+from controles.models import ControleSite, PointageAgent
+from sites.models import AffectationAgent, Site
+from users.models import Technicien, User
 
 
 class WorkflowIntegrationTest(TestCase):
@@ -43,7 +35,7 @@ class WorkflowIntegrationTest(TestCase):
         )
 
         # 4. Affectation
-        affectation = AffectationAgent.objects.create(
+        AffectationAgent.objects.create(
             technicien=technicien,
             site=site,
             actif=True

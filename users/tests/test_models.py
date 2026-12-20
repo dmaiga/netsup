@@ -1,5 +1,6 @@
 from django.test import TestCase
-from users.models import User, Technicien
+
+from users.models import Technicien, User
 
 
 class UserModelTest(TestCase):

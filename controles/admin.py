@@ -1,5 +1,7 @@
 from django.contrib import admin
+
 from controles.models import ControleSite, PointageAgent
+
 
 @admin.register(ControleSite)
 class ControleSiteAdmin(admin.ModelAdmin):

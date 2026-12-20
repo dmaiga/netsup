@@ -1,44 +1,16 @@
-from users.permissions import backoffice_requis, superviseur_requis
-from urllib import request
+from datetime import timedelta
 
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from sites.models import Site,AffectationAgent
-from django.core.paginator import Paginator
-from django.db.models import Q
-from django.shortcuts import render, get_object_or_404,redirect
-from django.contrib.auth import authenticate, login,logout
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import SiteForm, SiteParametresForm
-
-from controles.models import ControleSite
-
-from users.models import User,Technicien
-
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from controles.models import ControleSite
-
-from django.db.models import Count, Sum
-from datetime import datetime, timedelta
-
 from django.core.paginator import Paginator
-from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Count
-
-from django.db.models import Sum, Count, Q
-from django.utils import timezone
-from datetime import timedelta
-
-from django.core.paginator import Paginator
-
-
-from django.db.models import Avg, FloatField, ExpressionWrapper, F
 from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from datetime import timedelta
-from django.db.models import Count
+
+from sites.models import AffectationAgent, Site
+from users.models import Technicien, User
+from users.permissions import backoffice_requis, superviseur_requis
+
+from .forms import SiteForm, SiteParametresForm
 
 
 @superviseur_requis
@@ -219,8 +191,8 @@ def gestion_affectations(request, site_id):
         elif action == 'retirer':
             aff_id = request.POST.get('affectation_id')
             aff = get_object_or_404(AffectationAgent, id=aff_id, site=site)
+
             from django.utils import timezone as tz
-            import datetime
             aff.actif = False
             aff.date_fin = tz.now().date()
             aff.save()

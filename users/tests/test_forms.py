@@ -1,12 +1,7 @@
 from django.test import TestCase
 
-from users.forms import (
-    UserForm,
-    TechnicienTerrainForm,
-    AffectationTechnicienForm
-)
-
-from users.models import User, Technicien
+from users.forms import AffectationTechnicienForm, TechnicienTerrainForm, UserForm
+from users.models import Technicien, User
 
 
 class UserFormTest(TestCase):
