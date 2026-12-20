@@ -87,3 +87,17 @@ class SuperviseurSiteForm(forms.ModelForm):
 
         }
 
+
+
+class SiteParametresForm(forms.Form):
+    """Réglages d'un site depuis le backoffice : superviseur, effectif prévu, activité."""
+
+    superviseur_id = forms.ModelChoiceField(queryset=None, required=False)
+    nb_prevus = forms.IntegerField(min_value=0)
+    actif = forms.BooleanField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        from users.models import User
+
+        super().__init__(*args, **kwargs)
+        self.fields["superviseur_id"].queryset = User.objects.filter(role="superviseur", is_active=True)

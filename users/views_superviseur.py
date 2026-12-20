@@ -1,3 +1,4 @@
+from users.permissions import backoffice_requis, superviseur_requis
 # users/views_superviseur.py
 
 from django.contrib.auth.decorators import login_required
@@ -13,7 +14,7 @@ from users.forms import TechnicienTerrainForm
 from users.models import Technicien
 
 
-@login_required
+@superviseur_requis
 def create_technicien(request):
 
     form = TechnicienTerrainForm(
@@ -44,7 +45,7 @@ def create_technicien(request):
     )
 
 
-@login_required
+@superviseur_requis
 def technicien_list(request):
 
     techniciens = (
@@ -66,7 +67,7 @@ def technicien_list(request):
     )
 
 
-@login_required
+@superviseur_requis
 def technicien_detail(request, pk):
 
     technicien = get_object_or_404(

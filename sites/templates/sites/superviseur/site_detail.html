@@ -209,15 +209,13 @@
 
                                         {% if affectation.site == site and affectation.actif %}
 
-                                            <a href="{% url 'retirer_technicien' affectation.id %}"
-                                               class="btn btn-error btn-sm rounded-xl w-full">
-
-                                                <i data-lucide="user-minus"
-                                                   class="w-4 h-4"></i>
-
-                                                Retirer du site
-
-                                            </a>
+                                            <form method="post" action="{% url 'retirer_technicien' affectation.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-error btn-sm rounded-xl w-full">
+                                                    <i data-lucide="user-minus" class="w-4 h-4"></i>
+                                                    Retirer du site
+                                                </button>
+                                            </form>
 
                                         {% endif %}
 

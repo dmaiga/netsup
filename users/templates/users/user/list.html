@@ -69,7 +69,7 @@
                             <div class="flex justify-end gap-1">
                                 <a href="{% url 'user_detail' u.pk %}" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandBlue"><i data-lucide="eye" size="14"></i></a>
                                 <a href="{% url 'user_update' u.pk %}" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandBlue"><i data-lucide="edit-3" size="14"></i></a>
-                                <a href="{% url 'user_soft_delete' u.pk %}" onclick="return confirm('Désactiver cet accès ?')" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandRed"><i data-lucide="user-x" size="14"></i></a>
+                                <form method="post" action="{% url 'user_soft_delete' u.pk %}" class="inline" onsubmit="return confirm('Désactiver cet accès ?')">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandRed"><i data-lucide="user-x" size="14"></i></button></form>
                             </div>
                         </td>
                     </tr>
@@ -139,9 +139,9 @@
                                 <a href="{% url 'technicien_update' t.pk %}" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandBlue">
                                     <i data-lucide="edit-3" size="14"></i>
                                 </a>
-                                <a href="{% url 'technicien_soft_delete' t.pk %}" onclick="return confirm('Retirer ce technicien ?')" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandRed">
-                                    <i data-lucide="trash-2" size="14"></i>
-                                </a>
+                                <form method="post" action="{% url 'technicien_soft_delete' t.pk %}" class="inline" onsubmit="return confirm('Retirer ce technicien ?')">{% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-xs text-slate-400 hover:text-brandRed"><i data-lucide="trash-2" size="14"></i></button>
+                                </form>
                             </div>
                         </td>
                     </tr>

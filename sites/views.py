@@ -1,3 +1,4 @@
+from users.permissions import backoffice_requis, superviseur_requis
 from urllib import request
 
 from django.shortcuts import render
@@ -9,7 +10,7 @@ from django.shortcuts import render, get_object_or_404,redirect
 from django.contrib.auth import authenticate, login,logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import SiteForm
+from .forms import SiteForm, SiteParametresForm
 
 from controles.models import ControleSite
 
@@ -40,7 +41,7 @@ from datetime import timedelta
 from django.db.models import Count
 
 
-@login_required
+@superviseur_requis
 def superviseur_sites(request):
 
     query = request.GET.get("q", "")
@@ -71,7 +72,7 @@ def superviseur_sites(request):
     )
 
 
-@login_required
+@backoffice_requis
 def admin_site_create(request):
     if request.method == 'POST':
         form = SiteForm(request.POST)
@@ -84,7 +85,7 @@ def admin_site_create(request):
     return render(request, 'sites/admin_create.html', {'form': form})
 
 
-@login_required
+@backoffice_requis
 def admin_site_list(request):
     # Récupération des filtres
     q_site = request.GET.get('q_site', '')
@@ -123,7 +124,7 @@ def admin_site_list(request):
     })
 
 
-@login_required
+@backoffice_requis
 def admin_site_detail(request, pk):
     site = get_object_or_404(Site.objects.select_related('superviseur'), pk=pk)
     
@@ -161,14 +162,17 @@ def admin_site_detail(request, pk):
     ).exclude(
         id__in=ids_deja_presents
     ).order_by('nom')
-    if request.method == 'POST':
-        if 'nb_prevus' in request.POST:
-            site.nombre_techniciens_prevus = request.POST.get('nb_prevus')
-            site.superviseur_id = request.POST.get('superviseur_id')
-            site.actif = 'actif' in request.POST
+    if request.method == 'POST' and 'nb_prevus' in request.POST:
+        form = SiteParametresForm(request.POST)
+        if form.is_valid():
+            site.nombre_techniciens_prevus = form.cleaned_data['nb_prevus']
+            site.superviseur = form.cleaned_data['superviseur_id']
+            site.actif = form.cleaned_data['actif']
             site.save()
             messages.success(request, "Site mis à jour.")
-            return redirect('admin_site_detail', pk=site.id)
+        else:
+            messages.error(request, "Réglages invalides : vérifiez le superviseur et l'effectif prévu.")
+        return redirect('admin_site_detail', pk=site.id)
 
     # Pour le menu déroulant des superviseurs
     tous_superviseurs = User.objects.filter(role='superviseur', is_active=True)
@@ -183,7 +187,7 @@ def admin_site_detail(request, pk):
         'tous_superviseurs': tous_superviseurs,
     })
 
-@login_required
+@backoffice_requis
 def gestion_affectations(request, site_id):
     """
     Vue direction : ajouter / retirer / réactiver un agent sur un site.

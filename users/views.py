@@ -1,3 +1,5 @@
+from users.permissions import backoffice_requis, superviseur_requis
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, get_object_or_404,redirect
 from django.contrib.auth import authenticate, login,logout
 from django.contrib.auth.decorators import login_required
@@ -47,7 +49,7 @@ def redirect_dashboard(user):
     if user.role == "superviseur":
         return "dashboard_superviseur"
 
-    if user.role in ["admin", "direction"]:
+    if user.role in ["admin", "direction"] or user.is_superuser:
         return "dashboard_admin"
 
     return "login"
@@ -84,7 +86,7 @@ def logout_view(request):
     return redirect("login")
 
 
-@login_required
+@superviseur_requis
 def dashboard_superviseur(request):
 
     total_sites = Site.objects.filter(actif=True,superviseur=request.user).count()
@@ -109,7 +111,7 @@ def dashboard_superviseur(request):
 
 
 
-@login_required
+@backoffice_requis
 def user_list(request):
     query = request.GET.get('q', '')
     
@@ -138,6 +140,7 @@ def user_list(request):
     })
 
 
+@backoffice_requis
 def user_detail(request, pk):
 
     user = get_object_or_404(User, pk=pk)
@@ -147,6 +150,7 @@ def user_detail(request, pk):
     })
 
 
+@backoffice_requis
 def user_create(request):
 
     if request.method == "POST":
@@ -172,6 +176,7 @@ def user_create(request):
 
     return render(request, "users/user/create.html", {"form": form})
  
+@backoffice_requis
 def user_update(request, pk):
 
     user = get_object_or_404(User, pk=pk)
@@ -203,9 +208,11 @@ def user_update(request, pk):
     })
 
  
+@require_POST
+@backoffice_requis
 def user_toggle_active(request, pk):
 
-    user = User.objects.get(pk=pk)
+    user = get_object_or_404(User, pk=pk)
 
     user.is_active = not user.is_active
 
@@ -213,9 +220,11 @@ def user_toggle_active(request, pk):
 
     return redirect("user_list")
  
+@require_POST
+@backoffice_requis
 def user_soft_delete(request, pk):
 
-    user = User.objects.get(pk=pk)
+    user = get_object_or_404(User, pk=pk)
 
     user.is_deleted = True
     user.is_active = False
@@ -225,7 +234,7 @@ def user_soft_delete(request, pk):
     return redirect("user_list")
 
 
-@login_required
+@backoffice_requis
 def technicien_create(request):
     if request.method == "POST":
         Technicien.objects.create(
@@ -241,7 +250,7 @@ def technicien_create(request):
     return render(request, "users/user/tech_form.html")
 
 # Modifier un technicien
-@login_required
+@backoffice_requis
 def technicien_update(request, pk):
     tech = get_object_or_404(Technicien, pk=pk)
     
@@ -261,14 +270,15 @@ def technicien_update(request, pk):
 
 
 # Désactiver un technicien (Soft Delete)
-@login_required
+@require_POST
+@backoffice_requis
 def technicien_soft_delete(request, pk):
     tech = get_object_or_404(Technicien, pk=pk)
     tech.actif = False
     tech.save()
     return redirect('user_list')
 
-@login_required
+@backoffice_requis
 def technicien_detail(request, pk):
     tech = get_object_or_404(Technicien, pk=pk)
     # On récupère le site actuel s'il existe
@@ -280,7 +290,7 @@ def technicien_detail(request, pk):
     })
 
 
-@login_required
+@backoffice_requis
 def dashboard_direction(request):
     # --- Période de la semaine ---
     aujourd_hui = timezone.now()
@@ -335,10 +345,13 @@ def dashboard_direction(request):
     return render(request, "users/dashboard/administration.html", context)
 
 
-@login_required
+@backoffice_requis
 def couverture_hebdo(request):
     date_str = request.GET.get('date')
-    aujourd_hui = datetime.strptime(date_str, '%Y-%m-%d').date() if date_str else timezone.now().date()
+    try:
+        aujourd_hui = datetime.strptime(date_str, '%Y-%m-%d').date() if date_str else timezone.now().date()
+    except ValueError:
+        aujourd_hui = timezone.now().date()
     debut_semaine = aujourd_hui - timedelta(days=aujourd_hui.weekday())
     fin_semaine = debut_semaine + timedelta(days=6)
     
@@ -407,20 +420,20 @@ def couverture_hebdo(request):
     }
     return render(request, 'users/direction/couverture.html', context)
 
-@login_required
+@require_POST
+@backoffice_requis
 def resoudre_incident(request, controle_id):
-    if request.user.role in ['admin', 'direction']:
-        controle = get_object_or_404(ControleSite, id=controle_id)
-        controle.incident_resolu = True
-        controle.date_resolution = timezone.now()
-        controle.save()
+    controle = get_object_or_404(ControleSite, id=controle_id)
+    controle.incident_resolu = True
+    controle.date_resolution = timezone.now()
+    controle.save()
     return redirect('dashboard_admin')
 
 
 
 
 
-@login_required
+@backoffice_requis
 def liste_incidents_critiques(request):
     # Filtrage par statut via l'URL (ex: ?statut=resolu)
     statut = request.GET.get('statut', 'actifs')
@@ -445,7 +458,7 @@ def liste_incidents_critiques(request):
 
 
 
-@login_required
+@backoffice_requis
 def admin_rapport_list(request):
     # Récupération des paramètres de filtrage
     query = request.GET.get('q', '')
@@ -522,7 +535,7 @@ def admin_rapport_list(request):
 
     return render(request, "users/direction/rapport/rapport_list.html", context)
 
-@login_required
+@backoffice_requis
 def admin_rapport_detail(request, pk):
     rapport = get_object_or_404(ControleSite.objects.select_related('site', 'superviseur'), pk=pk)
     
@@ -543,7 +556,7 @@ def admin_rapport_detail(request, pk):
 # ─────────────────────────────────────────────
 
 
-@login_required
+@backoffice_requis
 def rapport_presence(request):
     """
     Rapport présence avec navigation temporelle (semaine / mois)

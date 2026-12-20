@@ -1,3 +1,5 @@
+from users.permissions import backoffice_requis, superviseur_requis
+from django.views.decorators.http import require_POST
 # sites/views_superviseur.py
 
 from django.contrib.auth.decorators import login_required
@@ -19,7 +21,7 @@ from sites.models import Site, AffectationAgent
 
 
 
-@login_required
+@superviseur_requis
 def create_site(request):
 
     form = SuperviseurSiteForm(
@@ -51,7 +53,7 @@ def create_site(request):
 
 # sites/views_superviseur.py
 
-@login_required
+@superviseur_requis
 def liste_site(request):
 
     sites = Site.objects.filter(
@@ -70,7 +72,7 @@ def liste_site(request):
         context
     )
 
-@login_required
+@superviseur_requis
 def site_detail(request, site_id):
 
     site = get_object_or_404(
@@ -96,7 +98,7 @@ def site_detail(request, site_id):
 from users.forms import AffectationTechnicienForm
 
 
-@login_required
+@superviseur_requis
 def affecter_technicien(request, site_id):
 
     site = get_object_or_404(
@@ -146,7 +148,8 @@ def affecter_technicien(request, site_id):
 
 
 
-@login_required
+@require_POST
+@superviseur_requis
 def retirer_technicien(request, affectation_id):
 
     affectation = get_object_or_404(
