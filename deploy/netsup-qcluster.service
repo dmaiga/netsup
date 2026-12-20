@@ -1,0 +1,14 @@
+# /etc/systemd/system/netsup-qcluster.service : worker de la file de tâches (django-q2)
+[Unit]
+Description=NETSUP (file de tâches)
+After=network.target postgresql.service
+
+[Service]
+User=netsup
+WorkingDirectory=/srv/netsup/app
+EnvironmentFile=/srv/netsup/app/.env
+ExecStart=/srv/netsup/venv/bin/python manage.py qcluster
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

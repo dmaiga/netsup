@@ -1,0 +1,18 @@
+# /etc/systemd/system/netsup-gunicorn.service
+[Unit]
+Description=NETSUP (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=netsup
+Group=www-data
+WorkingDirectory=/srv/netsup/app
+EnvironmentFile=/srv/netsup/app/.env
+RuntimeDirectory=netsup
+ExecStart=/srv/netsup/venv/bin/gunicorn netsup.wsgi:application \
+    --bind unix:/run/netsup/gunicorn.sock --workers 3 --timeout 60 \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
