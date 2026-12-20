@@ -5,16 +5,19 @@ from sites.models import Site
 User = get_user_model()
 
 class Command(BaseCommand):
-    help = 'Initialise uniquement les sites pour le superviseur Moussa CISSE'
+    help = "Crée la liste initiale des sites pour un superviseur existant, identifié par son téléphone"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--telephone", required=True, help="Téléphone du superviseur")
 
     def handle(self, *args, **options):
-        self.stdout.write(self.style.MIGRATE_LABEL("Création des sites pour CISSE..."))
+        self.stdout.write(self.style.MIGRATE_LABEL("Création des sites..."))
 
         # 1. Récupération du superviseur
-        superviseur = User.objects.filter(telephone="76471572").first()
+        superviseur = User.objects.filter(telephone=options["telephone"], role="superviseur").first()
 
         if not superviseur:
-            self.stdout.write(self.style.ERROR(" Superviseur Cissé (76471572) introuvable. Lancez seed_users d'abord."))
+            self.stdout.write(self.style.ERROR("Superviseur introuvable pour ce téléphone."))
             return
 
         # 2. Liste des sites et effectifs fournis
