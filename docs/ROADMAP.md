@@ -22,19 +22,23 @@ Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que s
 
 ### Phase 1 : socle technique
 - [x] F3 : Django 5.2 LTS, sqlparse, setuptools et Pillow à jour ; `check --deploy` propre (sauf HSTS des sous-domaines, volontaire)
-- [ ] `ruff check --fix` sur tout le code, retrait de `tomlkit`
-- [ ] CI : ruff et pip-audit en plus des tests
-- [ ] pytest-django
-- [ ] Couche de services par domaine ; enregistrement d'un contrôle dans une transaction atomique
-- [ ] Une seule définition du quota, de la semaine, de la couverture et du taux de présence, après décision écrite au journal
-- [ ] `STORAGES` avec django-storages (système de fichiers en développement)
-- [ ] F4 : séparer médias publics et privés, médias privés servis par Nginx (X-Accel-Redirect) après contrôle d'accès
-- [ ] F12 : taille maximale des fichiers envoyés
-- [ ] F9 : django-axes sur la connexion
-- [ ] Endpoint /health, logs JSON sans donnée confidentielle
-- [ ] Suivi des erreurs : choisir entre Sentry et GlitchTip, puis l'installer
-- [ ] File de tâches PostgreSQL : choisir entre Procrastinate et django-q2, puis l'installer
-- [ ] Sauvegardes : base et médias chiffrés, copie tirée depuis le poste local, restauration testée (SECURITY section 8)
+- [x] `ruff check --fix` sur tout le code, retrait de `tomlkit`
+- [x] CI : ruff et pip-audit en plus des tests
+- [x] pytest-django
+- [x] Couche de services par domaine ; enregistrement d'un contrôle dans une transaction atomique
+- [x] Une seule définition de la semaine et du quota (controles/indicateurs.py)
+- [ ] Décider le plafonnement de la couverture et le dénominateur du taux de présence
+- [x] `STORAGES` avec django-storages (système de fichiers en développement)
+- [x] F4 : médias privés servis par Nginx (X-Accel-Redirect) après contrôle de connexion
+- [ ] Décider l'accès aux médias par ressource (superviseur limité aux photos de ses sites)
+- [x] F12 : taille maximale des fichiers envoyés
+- [x] F9 : django-axes sur la connexion
+- [x] Endpoint /health, logs JSON sans donnée confidentielle
+- [x] Suivi des erreurs : SDK installé (SENTRY_DSN)
+- [ ] Choisir le serveur de suivi des erreurs : Sentry hébergé ou GlitchTip sur le VPS
+- [x] File de tâches : django-q2 (service deploy/netsup-qcluster.service)
+- [x] Scripts de sauvegarde chiffrée, de rapatriement et de vérification (deploy/)
+- [ ] Sur le VPS : générer la paire GPG sur le poste local, installer les scripts en cron, tester une restauration (SECURITY section 8)
 
 ### Phase 2 : socle frontend
 - [ ] Vite avec django-vite, Tailwind CSS v4, Basecoat UI

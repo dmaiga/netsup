@@ -29,6 +29,8 @@ Chaque site est contrôlé au moins deux fois par semaine et la direction en sui
 - Jamais de pièce d'identité ni d'export sensible dans une zone publique.
 - Contrôles à l'ingestion (type, taille, nom) avant tout enregistrement.
 - Système de fichiers en développement, remplacé ultérieurement par un stockage objet : le code passe par l'API de stockage de Django, jamais par des chemins disque.
+- Tout média est privé : servi par `netsup.views.media_protege`, jamais directement par le serveur web. Les champs image utilisent `CheminAleatoire` et `valider_taille_image` (netsup/fichiers.py).
+- Toute vue protégée porte `backoffice_requis` ou `superviseur_requis` (users/permissions.py) et a son test d'accès dans users/tests/test_permissions.py.
 
 ## Code
 - La logique métier vit dans des services explicites, pas dans les vues, templates ni serializers.
@@ -43,7 +45,7 @@ Chaque site est contrôlé au moins deux fois par semaine et la direction en sui
 
 ## Qualité minimale
 - Tester les règles métier, permissions, transactions et contraintes de concurrence.
-- Suite complète verte et lint propre (ruff) avant tout push. La CI GitHub Actions du projet (.github/workflows/django.yml) relance check, tests et couverture à chaque push sur main.
+- Suite complète verte, lint et format propres (ruff), dépendances sans vulnérabilité connue (pip-audit) avant tout push. La CI GitHub Actions (.github/workflows/django.yml) relance ces contrôles, `check` et `makemigrations --check` à chaque push sur main et à chaque pull request.
 - Aucun secret ni donnée personnelle réelle dans le dépôt.
 - Règle métier ambiguë : la rendre visible et demander une décision plutôt que l'inventer.
 

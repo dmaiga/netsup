@@ -7,13 +7,16 @@ Prérequis : Python 3.13 (version de la CI). Avec `DEBUG=True`, la base est SQLi
 
 ```
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 echo "DEBUG=True" > .env
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Tests : `DEBUG=True coverage run manage.py test && coverage report`.
+Contrôles avant push (les mêmes que la CI) : `ruff check . && ruff format --check . && pip-audit -r requirements.txt && coverage run -m pytest`.
+
+Production : variables dans [deploy/env.exemple](deploy/env.exemple), configuration Nginx, services systemd et scripts de sauvegarde dans [deploy/](deploy/).
 
 ## Quel document ouvrir
 

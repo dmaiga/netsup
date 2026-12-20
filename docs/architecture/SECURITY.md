@@ -26,14 +26,14 @@ Niveaux : Public, Interne, Confidentiel, Restreint.
 - CSRF sur les formulaires : OK (actions d'écriture en POST seulement, testé dans [test_permissions.py](../../users/tests/test_permissions.py))
 - Scan de secrets en CI ou pre-commit : à évaluer
 - Chiffrement applicatif des champs sensibles (salaire, INPS, AMO) : à évaluer
-- Scan de vulnérabilités des dépendances en CI : KO (absent de .github/workflows/django.yml ; faille F3)
+- Scan de vulnérabilités des dépendances en CI : OK (pip-audit dans .github/workflows/django.yml)
 - Expiration de session bornée : OK (SESSION_COOKIE_AGE, 12 h par défaut, netsup/settings.py)
 - Attributs des cookies de session (SameSite, Secure, HttpOnly, CSRF_COOKIE_SECURE) : OK (netsup/settings.py ; HSTS court par défaut, sous-domaines non inclus tant que le HTTPS n'y est pas confirmé)
 
 ## 3. Accès et exposition
 - API exposée uniquement là où nécessaire (synchronisation de la PWA, même domaine) : à évaluer (à la phase 5 de la ROADMAP)
 - CORS strict, aucun joker en production : à évaluer (à la phase 5)
-- Rate limiting sur la connexion : KO (faille F9)
+- Rate limiting sur la connexion : OK (django-axes, 5 échecs puis 30 minutes, testé dans [test_socle.py](../../netsup/tests/test_socle.py))
 - MFA ou identifiants dédiés sur les accès privilégiés (/admin/, serveur) : à évaluer
 - Pas de compte partagé entre deux systèmes : à évaluer
 
@@ -63,11 +63,11 @@ Niveaux : Public, Interne, Confidentiel, Restreint.
 
 ## 8. Chiffrement et sauvegardes
 Sauvegardes et reprise : copies 3-2-1, restauration testée, RTO et RPO mesurés (« non mesuré » tant qu'ils ne le sont pas).
-- Copies 3-2-1 de la base et des médias : à évaluer
+- Copies 3-2-1 de la base et des médias : à évaluer (scripts prêts : deploy/sauvegarde.sh sur le VPS, deploy/rapatrier-sauvegardes.sh depuis le poste local ; à installer)
 - Restauration testée périodiquement (base rechargée, médias extraits) : à évaluer
-- Base chiffrée chaque jour avec une clé publique (GPG), clé privée absente du VPS : à évaluer
-- Copie hors serveur tirée depuis le poste local : à évaluer
-- Alerte si aucune sauvegarde récente (noyau minimal) : à évaluer
+- Base chiffrée chaque jour avec une clé publique (GPG), clé privée absente du VPS : à évaluer (deploy/sauvegarde.sh chiffre base et médias ; paire de clés à générer sur le poste local)
+- Copie hors serveur tirée depuis le poste local : à évaluer (deploy/rapatrier-sauvegardes.sh)
+- Alerte si aucune sauvegarde récente (noyau minimal) : à évaluer (deploy/verifier-sauvegarde.sh, à brancher sur cron avec un envoi d'alerte)
 - RTO : non mesuré. RPO : non mesuré.
 
 ## 9. Registre des failles connues
@@ -80,13 +80,13 @@ Détail et emplacement de chaque faille : [audit 2026-12-20](../audits/AUDIT_202
 | F1 | Gestion des comptes sans authentification | critique | corrigée |
 | F2 | Aucun contrôle de rôle sur le backoffice | critique | corrigée |
 | F3 | Django 4.2 hors support, sqlparse et setuptools vulnérables (Pillow ajouté depuis) | critique | corrigée (Django 5.2.20, pip-audit sans alerte) |
-| F4 | Photos (données personnelles) servies publiquement sous /media/ | élevée | ouverte |
+| F4 | Photos (données personnelles) servies publiquement sous /media/ | élevée | corrigée (connexion exigée ; accès par ressource à décider) |
 | F5 | Actions d'écriture par GET, hors protection CSRF | élevée | corrigée |
 | F6 | SECRET_KEY par défaut si la variable manque | élevée | corrigée |
 | F7 | Pointage falsifiable par l'identifiant caché du technicien | élevée | corrigée (à revérifier dans l'API de la PWA) |
 | F8 | Réglages HTTPS et cookies sécurisés absents | élevée | corrigée |
-| F9 | Pas de limite de tentatives de connexion | moyenne | ouverte |
+| F9 | Pas de limite de tentatives de connexion | moyenne | corrigée |
 | F10 | Scripts CDN sans version ni intégrité | moyenne | ouverte |
 | F11 | Entrées POST et GET non validées (admin_site_detail, couverture_hebdo) | moyenne | corrigée |
-| F12 | Taille des fichiers envoyés non bornée | moyenne | ouverte |
+| F12 | Taille des fichiers envoyés non bornée | moyenne | corrigée |
 | F13 | Données personnelles réelles et mot de passe faible dans les commandes d'amorçage | moyenne | corrigée (encore présentes dans l'historique Git) |
