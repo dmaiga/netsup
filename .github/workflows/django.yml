@@ -26,6 +26,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Compiler le frontend
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run build
+
       - name: Lint
         run: |
           ruff check .

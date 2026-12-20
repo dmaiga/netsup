@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "basecoat-css";
+
+/* Classes utilisées dans les templates Django et les formulaires Python */
+@source "../../**/templates/**/*.html";
+@source "../../**/forms.py";
+
+/* Thème NETSUP sur la base shadcn de Basecoat : bleu de marque en couleur principale */
+:root {
+  --primary: oklch(0.47 0.16 255);
+  --primary-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.6 0.16 25);
+  --ring: oklch(0.47 0.16 255);
+  --sidebar-primary: oklch(0.47 0.16 255);
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-marque-bleu: #0056b3;
+  --color-marque-rouge: #d9534f;
+}
+
+[x-cloak] {
+  display: none !important;
+}

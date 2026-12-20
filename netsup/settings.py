@@ -78,6 +78,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "axes",
     "django_q",
+    "django_vite",
+    "template_partials",
     "users",
     "sites",
     "controles",
@@ -184,6 +186,16 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Sortie de Vite (npm run build), collectée avec les autres fichiers statiques
+STATICFILES_DIRS = [BASE_DIR / "frontend" / "dist"]
+
+# Frontend compilé par Vite. Mode développement : fichiers servis par `npm run dev` (port 5173).
+DJANGO_VITE = {
+    "default": {
+        "dev_mode": os.getenv("VITE_DEV_MODE", str(DEBUG)) == "True",
+        "manifest_path": BASE_DIR / "frontend" / "dist" / "manifest.json",
+    }
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
