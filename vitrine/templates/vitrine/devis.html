@@ -1,0 +1,19 @@
+{% extends "vitrine/base_public.html" %}
+{% block titre_public %}Demander un devis{% endblock %}
+{% block content %}
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-3">
+    <div class="space-y-4">
+        <h1 class="text-3xl font-bold tracking-tight">Demander un devis</h1>
+        <p class="text-muted-foreground">Décrivez votre besoin : nous vous rappelons pour convenir d'une visite. Le devis est gratuit et sans engagement.</p>
+        <ul class="space-y-2 text-sm">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-primary"></i>Réponse rapide</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-primary"></i>Visite de vos locaux avant chiffrage</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-primary"></i>Prestation suivie par un superviseur</li>
+        </ul>
+        <p class="text-sm text-muted-foreground">Vous préférez appeler ? <a href="tel:{{ entreprise.telephone|cut:' ' }}" class="font-medium text-foreground underline">{{ entreprise.telephone }}</a></p>
+    </div>
+    <div class="lg:col-span-2">
+        {% include "vitrine/_formulaire_public.html" with form=form bouton="Envoyer ma demande" only %}
+    </div>
+</div>
+{% endblock %}

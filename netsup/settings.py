@@ -83,6 +83,8 @@ INSTALLED_APPS = [
     "users",
     "sites",
     "controles",
+    "vitrine",
+    "devis",
 ]
 
 MIDDLEWARE = [
@@ -230,6 +232,20 @@ if os.getenv("STOCKAGE") == "s3":
             "file_overwrite": False,
         },
     }
+
+# E-mails : console en développement ; en production, serveur SMTP du fournisseur choisi
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.smtp.EmailBackend",
+)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "NETSUP <ne-pas-repondre@netsup.example>")
+# Destinataires des notifications de devis et de contact (liste séparée par des virgules)
+NOTIFICATIONS_EMAIL = [a for a in os.getenv("NOTIFICATIONS_EMAIL", "").split(",") if a]
 
 # Envois : au-delà, Django refuse la requête (les images sont aussi bornées par netsup/fichiers.py)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024

@@ -1,0 +1,21 @@
+{% comment %}Formulaire public. Paramètres : form, bouton, et deux_colonnes (noms des champs affichés côte à côte).{% endcomment %}
+<form method="post" class="form card" novalidate>
+    {% csrf_token %}
+    <section class="grid gap-4 sm:grid-cols-2">
+        {% for erreur in form.non_field_errors %}<div role="alert" class="alert sm:col-span-2" data-variant="destructive"><h2>{{ erreur }}</h2></div>{% endfor %}
+        {% for champ in form %}
+        {% if champ.name == "site_web" %}
+        <div class="absolute -left-[9999px]" aria-hidden="true"><label for="{{ champ.id_for_label }}">Ne pas remplir</label>{{ champ }}</div>
+        {% else %}
+        <div class="{% if champ.name in 'prenom nom email telephone service frequence ville surface' %}{% else %}sm:col-span-2{% endif %}">
+            {% include "composants/champ.html" with champ=champ only %}
+        </div>
+        {% endif %}
+        {% endfor %}
+        <p class="text-xs text-muted-foreground sm:col-span-2">
+            Vos coordonnées servent uniquement à répondre à votre demande.
+            <a href="{% url 'vitrine_confidentialite' %}" class="underline">En savoir plus</a>.
+        </p>
+    </section>
+    <footer><button type="submit" class="btn w-full sm:w-auto"><i data-lucide="send"></i> {{ bouton }}</button></footer>
+</form>

@@ -26,13 +26,14 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", sante, name="sante"),
     path("media/<path:chemin>", media_protege, name="media_protege"),
-    path("", login_view, name="login"),
+    path("connexion/", login_view, name="login"),
     path("logout/", logout_view, name="logout"),
     # Cible des QR codes déjà imprimés (URL_QR/<id>)
     path("scan/<int:site_id>/", scan_redirect, name="scan_qr"),
     path("user/", include("users.urls")),
     path("site/", include("sites.urls")),
     path("controles/", include("controles.urls")),
+    path("", include("vitrine.urls")),
     path("superviseur/", include("sites.urls_superviseur")),
     path("superviseur/", include("users.urls_superviseur")),
 ]

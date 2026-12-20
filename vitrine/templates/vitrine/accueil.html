@@ -1,0 +1,82 @@
+{% extends "vitrine/base_public.html" %}
+{% block content %}
+<section class="bg-gradient-to-b from-primary/5 to-background">
+    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2 md:items-center md:py-24">
+        <div class="space-y-6">
+            <span class="badge" data-variant="secondary">{{ entreprise.ville }}</span>
+            <h1 class="text-4xl font-bold tracking-tight md:text-5xl">{{ entreprise.accroche }}</h1>
+            <p class="text-lg text-muted-foreground">{{ entreprise.description }}</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="{% url 'vitrine_devis' %}" class="btn" data-size="lg">Demander un devis gratuit <i data-lucide="arrow-right"></i></a>
+                <a href="tel:{{ entreprise.telephone|cut:' ' }}" class="btn" data-variant="outline" data-size="lg"><i data-lucide="phone"></i> {{ entreprise.telephone }}</a>
+            </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4 md:grid-cols-1">
+            {% for c in chiffres %}
+            <div class="card gap-1 py-5">
+                <section class="px-5">
+                    <p class="text-3xl font-bold text-primary">{{ c.valeur }}</p>
+                    <p class="text-sm text-muted-foreground">{{ c.libelle }}</p>
+                </section>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="services" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-16">
+    <div class="mb-10 max-w-2xl space-y-2">
+        <h2 class="text-3xl font-bold tracking-tight">Nos services</h2>
+        <p class="text-muted-foreground">Des prestations régulières ou ponctuelles, adaptées à vos locaux et à vos horaires.</p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for s in services %}
+        <div class="card">
+            <header>
+                <span class="mb-2 flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary"><i data-lucide="{{ s.icone }}"></i></span>
+                <h3>{{ s.titre }}</h3>
+            </header>
+            <section><p class="text-sm text-muted-foreground">{{ s.texte }}</p></section>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="engagements" class="scroll-mt-20 border-y bg-muted/40">
+    <div class="mx-auto max-w-6xl px-4 py-16">
+        <div class="mb-10 max-w-2xl space-y-2">
+            <h2 class="text-3xl font-bold tracking-tight">Nos engagements</h2>
+            <p class="text-muted-foreground">La qualité ne se promet pas, elle se contrôle.</p>
+        </div>
+        <div class="grid gap-8 md:grid-cols-3">
+            {% for e in engagements %}
+            <div class="space-y-3">
+                <span class="flex size-10 items-center justify-center rounded-md bg-background text-primary shadow-xs"><i data-lucide="{{ e.icone }}"></i></span>
+                <h3 class="font-semibold">{{ e.titre }}</h3>
+                <p class="text-sm text-muted-foreground">{{ e.texte }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-16">
+    <h2 class="mb-10 text-3xl font-bold tracking-tight">Comment ça marche</h2>
+    <ol class="grid gap-6 md:grid-cols-3">
+        {% for e in etapes %}
+        <li class="flex gap-4">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{{ forloop.counter }}</span>
+            <div><p class="font-semibold">{{ e.titre }}</p><p class="text-sm text-muted-foreground">{{ e.texte }}</p></div>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 pb-20">
+    <div class="card items-center gap-4 bg-primary py-10 text-center text-primary-foreground">
+        <h2 class="text-2xl font-bold">Un besoin de nettoyage ?</h2>
+        <p class="max-w-xl opacity-90">Décrivez vos locaux en deux minutes : nous vous recontactons pour une visite et un devis gratuit.</p>
+        <a href="{% url 'vitrine_devis' %}" class="btn" data-variant="secondary" data-size="lg">Demander un devis <i data-lucide="arrow-right"></i></a>
+    </div>
+</section>
+{% endblock %}

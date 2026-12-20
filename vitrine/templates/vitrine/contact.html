@@ -1,0 +1,20 @@
+{% extends "vitrine/base_public.html" %}
+{% block titre_public %}Contact{% endblock %}
+{% block content %}
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-3">
+    <div class="space-y-4">
+        <h1 class="text-3xl font-bold tracking-tight">Nous contacter</h1>
+        <p class="text-muted-foreground">Une question, une réclamation, une candidature ? Écrivez-nous.</p>
+        <div class="space-y-2 text-sm">
+            <p class="flex items-center gap-2"><i data-lucide="phone" class="size-4 text-primary"></i>{{ entreprise.telephone }}</p>
+            <p class="flex items-center gap-2"><i data-lucide="mail" class="size-4 text-primary"></i>{{ entreprise.email }}</p>
+            <p class="flex items-center gap-2"><i data-lucide="map-pin" class="size-4 text-primary"></i>{{ entreprise.adresse }}</p>
+            <p class="flex items-center gap-2"><i data-lucide="clock" class="size-4 text-primary"></i>{{ entreprise.horaires }}</p>
+        </div>
+        <p class="text-sm">Pour un devis, utilisez plutôt le <a href="{% url 'vitrine_devis' %}" class="font-medium underline">formulaire de devis</a>.</p>
+    </div>
+    <div class="lg:col-span-2">
+        {% include "vitrine/_formulaire_public.html" with form=form bouton="Envoyer le message" only %}
+    </div>
+</div>
+{% endblock %}
