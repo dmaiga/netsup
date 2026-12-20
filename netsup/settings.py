@@ -76,6 +76,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "axes",
+    "django_q",
     "users",
     "sites",
     "controles",
@@ -90,6 +92,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # En dernier : verrouillage après trop d'échecs de connexion
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "netsup.urls"
@@ -157,6 +161,7 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = "users.User"
 
 AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
     "users.backend.PhoneBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
@@ -165,7 +170,7 @@ AUTHENTICATION_BACKENDS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "fr-fr"
 
 TIME_ZONE = "UTC"
 
@@ -183,6 +188,10 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 
+# Médias servis par netsup.views.media_protege, jamais directement par le serveur web.
+# En production : préfixe de l'emplacement interne Nginx (ex. /media-protege/) pour X-Accel-Redirect.
+MEDIA_X_ACCEL_PREFIX = os.getenv("MEDIA_X_ACCEL_PREFIX", "")
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     # Manifeste (noms hachés) en production seulement : il exige collectstatic
@@ -192,6 +201,71 @@ STORAGES = {
         else "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },
 }
+
+# Stockage objet compatible S3 : STOCKAGE=s3 (système de fichiers par défaut)
+if os.getenv("STOCKAGE") == "s3":
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": env_obligatoire("S3_BUCKET"),
+            "endpoint_url": os.getenv("S3_ENDPOINT_URL"),
+            "region_name": os.getenv("S3_REGION"),
+            "access_key": env_obligatoire("S3_ACCESS_KEY"),
+            "secret_key": env_obligatoire("S3_SECRET_KEY"),
+            "default_acl": None,
+            "querystring_auth": True,
+            "querystring_expire": 300,
+            "file_overwrite": False,
+        },
+    }
+
+# Envois : au-delà, Django refuse la requête (les images sont aussi bornées par netsup/fichiers.py)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
+
+# Connexion : verrouillage du couple téléphone et adresse IP après 5 échecs, pendant 30 minutes
+AXES_ENABLED = os.getenv("AXES_ENABLED", "True") == "True"
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 0.5
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_USERNAME_FORM_FIELD = "telephone"
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "users/auth/verrouille.html"
+# Derrière Nginx : adresse du client transmise par le proxy
+AXES_IPWARE_PROXY_COUNT = int(os.getenv("AXES_PROXY_COUNT", "0" if DEBUG else "1"))
+
+# File de tâches stockée en base (django-q2)
+Q_CLUSTER = {
+    "name": "netsup",
+    "orm": "default",
+    "workers": int(os.getenv("Q_WORKERS", "2")),
+    "timeout": 120,
+    "retry": 180,
+    "max_attempts": 3,
+    "sync": os.getenv("Q_SYNC", "False") == "True",
+}
+
+# Logs : JSON en production, lisibles en développement ; jamais de donnée confidentielle dans un message
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {"()": "netsup.journalisation.FormatJSON"},
+        "simple": {"format": "{levelname} {name} {message}", "style": "{"},
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simple" if DEBUG else "json"}},
+    "root": {"handlers": ["console"], "level": os.getenv("LOG_LEVEL", "INFO")},
+}
+
+# Suivi des erreurs (Sentry ou GlitchTip, compatibles avec le même SDK)
+if os.getenv("SENTRY_DSN"):
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=os.getenv("SENTRY_DSN"),
+        environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
+        send_default_pii=False,
+        traces_sample_rate=float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0")),
+    )
 
 
 # Default primary key field type

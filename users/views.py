@@ -440,7 +440,7 @@ def admin_rapport_list(request):
     etats = ControleSite.ETAT_CHOICES
 
     # Pagination
-    paginator = Paginator(rapports, 15)
+    paginator = Paginator(rapports.order_by("-date"), 15)
     page_obj = paginator.get_page(request.GET.get("page"))
 
     context = {

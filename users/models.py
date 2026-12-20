@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import UserManager as DjangoUserManager
 from django.db import models, transaction
 
+from netsup.fichiers import CheminAleatoire, valider_taille_image
 from sites.models import Site
 
 
@@ -23,9 +24,14 @@ class User(AbstractUser):
 
     telephone = models.CharField(max_length=20, unique=True)
 
-    photo = models.ImageField(upload_to="users/", blank=True, null=True)
+    photo = models.ImageField(
+        upload_to=CheminAleatoire("users"), validators=[valider_taille_image], blank=True, null=True
+    )
 
     objects = UserManager()
+
+    # Demandés par createsuperuser : le téléphone est l'identifiant de connexion
+    REQUIRED_FIELDS = ["telephone", "role"]
 
     is_active = models.BooleanField(default=True)
 
@@ -52,7 +58,9 @@ class Technicien(models.Model):
     lieu_naissance = models.CharField(max_length=150, blank=True)
     quartier = models.CharField(max_length=150, blank=True)
     telephone = models.CharField(max_length=20, unique=True)
-    photo = models.ImageField(upload_to="techniciens/", blank=True, null=True)
+    photo = models.ImageField(
+        upload_to=CheminAleatoire("techniciens"), validators=[valider_taille_image], blank=True, null=True
+    )
     actif = models.BooleanField(default=True)
 
     superviseur = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="techniciens")

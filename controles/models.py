@@ -2,6 +2,8 @@
 from django.conf import settings
 from django.db import models
 
+from netsup.fichiers import CheminAleatoire, valider_taille_image
+
 
 class ControleSite(models.Model):
     site = models.ForeignKey("sites.Site", on_delete=models.CASCADE)
@@ -33,8 +35,12 @@ class ControleSite(models.Model):
 
     observations = models.TextField(blank=True)
 
-    photo_site = models.ImageField(upload_to="sites/", blank=True, null=True)
-    photo_presence = models.ImageField(upload_to="presence/", blank=True, null=True)
+    photo_site = models.ImageField(
+        upload_to=CheminAleatoire("sites"), validators=[valider_taille_image], blank=True, null=True
+    )
+    photo_presence = models.ImageField(
+        upload_to=CheminAleatoire("presence"), validators=[valider_taille_image], blank=True, null=True
+    )
 
     def __str__(self):
         return f"{self.site} - {self.date}"

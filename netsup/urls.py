@@ -15,16 +15,17 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
 from controles.views import scan_redirect
+from netsup.views import media_protege, sante
 from users.views import login_view, logout_view
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("health/", sante, name="sante"),
+    path("media/<path:chemin>", media_protege, name="media_protege"),
     path("", login_view, name="login"),
     path("logout/", logout_view, name="logout"),
     # Cible des QR codes déjà imprimés (URL_QR/<id>)
@@ -34,4 +35,4 @@ urlpatterns = [
     path("controles/", include("controles.urls")),
     path("superviseur/", include("sites.urls_superviseur")),
     path("superviseur/", include("users.urls_superviseur")),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
