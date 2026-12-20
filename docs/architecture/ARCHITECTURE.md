@@ -19,7 +19,8 @@ Monolithe Django. Aujourd'hui : les superviseurs font les visites de contrôle d
 - <à renseigner : règles métier et droits par rôle>
 
 ## Dépendances externes
-- CDN chargés par les templates : Tailwind, daisyUI, Lucide, Google Fonts.
+- Aucune ressource chargée depuis un CDN : Tailwind, Basecoat, HTMX, Alpine.js, Lucide, la police et le lecteur de QR code sont compilés par Vite (frontend/, sortie frontend/dist, lue par django-vite).
+- Navigateur : caméra (scan des QR codes) et géolocalisation (position du contrôle).
 - <à renseigner>
 
 ## Décisions structurantes

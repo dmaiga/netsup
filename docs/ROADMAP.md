@@ -41,11 +41,11 @@ Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que s
 - [ ] Sur le VPS : générer la paire GPG sur le poste local, installer les scripts en cron, tester une restauration (SECURITY section 8)
 
 ### Phase 2 : socle frontend
-- [ ] Vite avec django-vite, Tailwind CSS v4, Basecoat UI
-- [ ] Lucide embarqué, version figée (F10)
-- [ ] HTMX, Alpine.js, django-template-partials
-- [ ] Gabarits de base Basecoat : site public, backoffice, PWA
-- [ ] Réécriture des templates daisyUI existants en Basecoat (coût accepté au journal)
+- [x] Vite avec django-vite, Tailwind CSS v4, Basecoat UI
+- [x] Lucide embarqué, version figée (F10)
+- [x] HTMX, Alpine.js, django-template-partials
+- [x] Gabarits de base Basecoat : racine, backoffice, superviseur (le gabarit du site public vient en phase 3)
+- [x] Réécriture des templates daisyUI existants en Basecoat (coût accepté au journal)
 
 ### Phase 3 : site vitrine et demande de devis
 - [ ] Apps `vitrine` et `devis` ; site vitrine sur le domaine principal
@@ -61,7 +61,7 @@ Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que s
 - [ ] Tableaux de bord ECharts (couverture, présence, incidents, qualité)
 - [ ] Écran d'activité des superviseurs
 - [ ] Export des rapports (CSV ou PDF), généré par la file de tâches
-- [ ] Création et modification de technicien (champ `type_contrat` inexistant aujourd'hui)
+- [x] Création et modification de technicien (formulaire du backoffice)
 
 ### Phase 5 : PWA des superviseurs
 - [ ] Recenser les téléphones des superviseurs (Android ou iPhone) : Background Sync n'existe pas sur iOS

@@ -11,12 +11,16 @@ pip install -r requirements-dev.txt
 echo "DEBUG=True" > .env
 python manage.py migrate
 python manage.py createsuperuser
+npm install
+npm run dev          # dans un second terminal : CSS et JavaScript servis par Vite
 python manage.py runserver
 ```
 
+Sans `npm run dev`, compiler une fois avec `npm run build` et lancer Django avec `VITE_DEV_MODE=False`.
+
 Contrôles avant push (les mêmes que la CI) : `ruff check . && ruff format --check . && pip-audit -r requirements.txt && coverage run -m pytest`.
 
-Production : variables dans [deploy/env.exemple](deploy/env.exemple), configuration Nginx, services systemd et scripts de sauvegarde dans [deploy/](deploy/).
+Production : `npm ci && npm run build` puis `python manage.py collectstatic`. Variables dans [deploy/env.exemple](deploy/env.exemple), configuration Nginx, services systemd et scripts de sauvegarde dans [deploy/](deploy/).
 
 ## Quel document ouvrir
 

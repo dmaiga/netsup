@@ -32,6 +32,13 @@ Chaque site est contrôlé au moins deux fois par semaine et la direction en sui
 - Tout média est privé : servi par `netsup.views.media_protege`, jamais directement par le serveur web. Les champs image utilisent `CheminAleatoire` et `valider_taille_image` (netsup/fichiers.py).
 - Toute vue protégée porte `backoffice_requis` ou `superviseur_requis` (users/permissions.py) et a son test d'accès dans users/tests/test_permissions.py.
 
+## Interface
+- Composants Basecoat (apparence shadcn) : classes `btn`, `card`, `input`, `select`, `textarea`, `table`, `badge`, `alert`, `dialog`, variantes par `data-variant` et `data-size`. Pas de daisyUI ni de CDN.
+- Éléments répétés dans users/templates/composants/ (champ, formulaire, pagination, indicateur, fiche de contrôle…), inclus avec `only`.
+- Interactions locales en Alpine.js, échanges avec le serveur en HTMX (jeton CSRF ajouté automatiquement).
+- Icônes Lucide : toute nouvelle icône est ajoutée à frontend/src/icones.js.
+- Couleur principale et marque définies une seule fois dans frontend/src/main.css.
+
 ## Code
 - La logique métier vit dans des services explicites, pas dans les vues, templates ni serializers.
 - Les écritures liées sont atomiques. Les contraintes critiques sont garanties en base quand le moteur le permet.

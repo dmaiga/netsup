@@ -14,9 +14,11 @@ Index de toutes les erreurs : développement, outillage, production. Une erreur 
 - Incident de production : en plus, un post-mortem daté dans le dossier des audits du projet, sans coupable, et une ligne ici qui y renvoie.
 
 ## Règles actives
+- ruff-tri-imports-masquage : ne pas appliquer `ruff check --fix` sans relire les modules qui importent deux fois le même nom, lancer les tests juste après.
 - commit-index-preexistant : ne pas commiter une partie des changements sans vérifier l'index, lancer git status puis git diff --cached --stat avant chaque commit.
 
 ## Historique
 | date | motif | symptôme | cause | correctif | n |
 |---|---|---|---|---|---|
 | 2026-12-20 | commit-index-preexistant | le commit de requirements.txt a emporté le renommage du README et la suppression de models.txt | ces changements étaient déjà indexés, git commit prend tout l'index | commits refaits sur la branche locale non poussée | 1 |
+| 2026-12-20 | ruff-tri-imports-masquage | après `ruff check --fix`, `from tomlkit import datetime` passait après `from datetime import datetime` dans users/models.py | le tri automatique des imports a inversé deux imports du même nom ; le second masque le premier | import tomlkit supprimé, dépendance retirée | 1 |

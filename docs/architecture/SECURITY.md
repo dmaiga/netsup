@@ -86,7 +86,7 @@ Détail et emplacement de chaque faille : [audit 2026-12-20](../audits/AUDIT_202
 | F7 | Pointage falsifiable par l'identifiant caché du technicien | élevée | corrigée (à revérifier dans l'API de la PWA) |
 | F8 | Réglages HTTPS et cookies sécurisés absents | élevée | corrigée |
 | F9 | Pas de limite de tentatives de connexion | moyenne | corrigée |
-| F10 | Scripts CDN sans version ni intégrité | moyenne | ouverte |
+| F10 | Scripts CDN sans version ni intégrité | moyenne | corrigée (tout est compilé par Vite, versions figées dans package-lock.json, npm audit en CI) |
 | F11 | Entrées POST et GET non validées (admin_site_detail, couverture_hebdo) | moyenne | corrigée |
 | F12 | Taille des fichiers envoyés non bornée | moyenne | corrigée |
 | F13 | Données personnelles réelles et mot de passe faible dans les commandes d'amorçage | moyenne | corrigée (encore présentes dans l'historique Git) |
