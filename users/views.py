@@ -3,13 +3,14 @@ from datetime import datetime, timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.paginator import Paginator
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from controles.indicateurs import VISITES_MIN_SEMAINE, bornes_semaine
 from controles.models import ControleSite, PointageAgent
-from sites.models import Site
+from sites.models import AffectationAgent, Site
 from users.forms import UserForm
 from users.models import Technicien, User
 from users.permissions import backoffice_requis, superviseur_requis
@@ -240,18 +241,15 @@ def technicien_detail(request, pk):
 @backoffice_requis
 def dashboard_direction(request):
     # --- Période de la semaine ---
-    aujourd_hui = timezone.now()
-    debut_semaine = aujourd_hui - timedelta(days=aujourd_hui.weekday())
-    # On définit la fin de semaine (Dimanche soir)
-    fin_semaine = debut_semaine + timedelta(days=6, hours=23, minutes=59)
+    aujourd_hui = timezone.localdate()
+    debut_semaine, fin_semaine = bornes_semaine(aujourd_hui)
 
     # --- Données de base ---
     total_sites = Site.objects.filter(actif=True).count()
-    controles_semaine = ControleSite.objects.filter(date__gte=debut_semaine)
+    controles_semaine = ControleSite.objects.filter(date__date__range=(debut_semaine, fin_semaine))
     total_controles_hebdo = controles_semaine.count()
 
-    # Objectif : 2 contrôles par site par semaine
-    objectif_hebdo = total_sites * 2
+    objectif_hebdo = total_sites * VISITES_MIN_SEMAINE
     # Calcul du % de couverture global de la semaine
     progression_hebdo = (total_controles_hebdo / objectif_hebdo * 100) if objectif_hebdo > 0 else 0
 
@@ -295,8 +293,7 @@ def couverture_hebdo(request):
         aujourd_hui = datetime.strptime(date_str, "%Y-%m-%d").date() if date_str else timezone.now().date()
     except ValueError:
         aujourd_hui = timezone.now().date()
-    debut_semaine = aujourd_hui - timedelta(days=aujourd_hui.weekday())
-    fin_semaine = debut_semaine + timedelta(days=6)
+    debut_semaine, fin_semaine = bornes_semaine(aujourd_hui)
 
     # 2. Récupération des filtres
     query = request.GET.get("q", "")
@@ -323,11 +320,16 @@ def couverture_hebdo(request):
         nb_visites = visites_dict.get(site.id, 0)
         total_visites_effectuees += nb_visites
         data_couverture.append(
-            {"site": site, "visites": nb_visites, "complet": nb_visites >= 2, "manquant": max(0, 2 - nb_visites)}
+            {
+                "site": site,
+                "visites": nb_visites,
+                "complet": nb_visites >= VISITES_MIN_SEMAINE,
+                "manquant": max(0, VISITES_MIN_SEMAINE - nb_visites),
+            }
         )
 
     # Calcul KPI pour le bandeau supérieur
-    objectif_total = sites_list.count() * 2
+    objectif_total = sites_list.count() * VISITES_MIN_SEMAINE
     performance_globale = (total_visites_effectuees / objectif_total * 100) if objectif_total > 0 else 0
 
     # Pagination
@@ -398,7 +400,7 @@ def admin_rapport_list(request):
 
     # Base Queryset
     rapports = ControleSite.objects.select_related("site", "site__superviseur", "superviseur").annotate(
-        nb_affectes_actuels=Count("site__affectations", filter=Q(site__affectations__actif=True))
+        nb_affectes_actuels=Count("site__affectations", filter=Q(site__affectations__actif=True), distinct=True)
     )
 
     # Recherche textuelle (Site ou Nom du superviseur)
@@ -514,8 +516,7 @@ def rapport_presence(request):
         next_date = (end + timedelta(days=1)).replace(day=1)
 
     else:  # semaine par défaut
-        start = current_date - timedelta(days=current_date.weekday())
-        end = start + timedelta(days=6)
+        start, end = bornes_semaine(current_date.date())
 
         prev_date = start - timedelta(days=7)
         next_date = start + timedelta(days=7)
@@ -544,7 +545,13 @@ def rapport_presence(request):
     stats_agents = list(stats_agents)
     tech_ids = [row["technicien__id"] for row in stats_agents]
 
-    techniciens = Technicien.objects.filter(id__in=tech_ids).prefetch_related("affectations__site__superviseur")
+    techniciens = Technicien.objects.filter(id__in=tech_ids).prefetch_related(
+        Prefetch(
+            "affectations",
+            queryset=AffectationAgent.objects.filter(actif=True).select_related("site__superviseur"),
+            to_attr="affectations_actives",
+        )
+    )
     tech_map = {t.id: t for t in techniciens}
     for row in stats_agents:
         tech = tech_map.get(row["technicien__id"])
@@ -552,7 +559,7 @@ def rapport_presence(request):
         if not tech:
             continue
 
-        sites = [a.site for a in tech.affectations.filter(actif=True)]
+        sites = [a.site for a in tech.affectations_actives]
         row["sites"] = sites
 
         row["superviseur"] = sites[0].superviseur if sites else None

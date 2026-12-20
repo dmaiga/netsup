@@ -1,11 +1,10 @@
-from datetime import timedelta
-
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from controles.indicateurs import VISITES_MIN_SEMAINE, bornes_semaine
 from sites.models import AffectationAgent, Site
 from users.models import Technicien, User
 from users.permissions import backoffice_requis, superviseur_requis
@@ -103,12 +102,11 @@ def admin_site_detail(request, pk):
 
     # On ne calcule la performance que si un superviseur est assigné
     if site.superviseur:
-        une_semaine_ago = timezone.now() - timedelta(days=7)
         nb_visites_semaine = site.controlesite_set.filter(
-            superviseur=site.superviseur, date__gte=une_semaine_ago
+            superviseur=site.superviseur, date__date__range=bornes_semaine(timezone.localdate())
         ).count()
 
-        est_regulier = nb_visites_semaine >= 2
+        est_regulier = nb_visites_semaine >= VISITES_MIN_SEMAINE
 
         # Historique spécifique du superviseur assigné
         historique_superviseur = site.controlesite_set.filter(superviseur=site.superviseur).order_by("-date")[:15]

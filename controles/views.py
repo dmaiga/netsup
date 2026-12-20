@@ -8,9 +8,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from controles.forms import ControleSiteForm, build_pointage_formset
-from controles.models import ControleSite, PointageAgent
+from controles.models import ControleSite
+from controles.services import enregistrer_controle
 from sites.models import Site
-from users.models import Technicien
 from users.permissions import superviseur_requis
 
 
@@ -33,38 +33,16 @@ def controle_site(request, site_id):
             messages.error(request, "Le pointage contient un technicien qui n'est pas affecté à ce site.")
 
         if form.is_valid() and pointage_valide:
-            # Calcul du nombre présents depuis le pointage nominal
-            nb_presents = sum(1 for f in pointage_formset if f.cleaned_data.get("present"))
-            nb_prevus = site.nombre_techniciens_prevus or agents.count()
-
-            controle = form.save(commit=False)
-            controle.site = site
-            controle.superviseur = request.user
-            controle.techniciens_prevus = nb_prevus
-            controle.techniciens_presents = nb_presents
-            controle.techniciens_absents = nb_prevus - nb_presents
-            controle.gps_lat = request.POST.get("gps_lat") or None
-            controle.gps_long = request.POST.get("gps_long") or None
-            controle.save()
-
-            # Sauvegarde des pointages nominaux
-            for f in pointage_formset:
-                cd = f.cleaned_data
-                tech_id = cd.get("technicien_id")
-                if not tech_id:
-                    continue
-                try:
-                    tech = Technicien.objects.get(id=tech_id)
-                except Technicien.DoesNotExist:
-                    continue
-                PointageAgent.objects.create(
-                    controle=controle,
-                    technicien=tech,
-                    present=cd.get("present", False),
-                    motif_absence=cd.get("motif_absence", ""),
-                    commentaire=cd.get("commentaire", ""),
-                )
-
+            controle = enregistrer_controle(
+                site=site,
+                superviseur=request.user,
+                form=form,
+                pointages=[f.cleaned_data for f in pointage_formset],
+                agents=agents,
+                gps_lat=request.POST.get("gps_lat"),
+                gps_long=request.POST.get("gps_long"),
+            )
+            nb_presents, nb_prevus = controle.techniciens_presents, controle.techniciens_prevus
             messages.success(
                 request, f"Contrôle enregistré pour {site.nom} — {nb_presents} présent(s) sur {nb_prevus} prévu(s)."
             )
