@@ -31,6 +31,8 @@ Niveaux : Public, Interne, Confidentiel, Restreint.
 - Attributs des cookies de session (SameSite, Secure, HttpOnly, CSRF_COOKIE_SECURE) : KO (faille F8)
 
 ## 3. Accès et exposition
+- API exposée uniquement là où nécessaire (synchronisation de la PWA, même domaine) : à évaluer (à la phase 5 de la ROADMAP)
+- CORS strict, aucun joker en production : à évaluer (à la phase 5)
 - Rate limiting sur la connexion : KO (faille F9)
 - MFA ou identifiants dédiés sur les accès privilégiés (/admin/, serveur) : à évaluer
 - Pas de compte partagé entre deux systèmes : à évaluer
@@ -54,6 +56,7 @@ Niveaux : Public, Interne, Confidentiel, Restreint.
 - Vérification des consultations récentes d'un compte désactivé : à évaluer
 
 ## 7. Tests de sécurité automatisés
+- Schemathesis sur le schéma OpenAPI de l'API de synchronisation : à évaluer (à la phase 5)
 - Hypothesis sur les calculs critiques (taux de présence, couverture) : à évaluer
 - SAST (Bandit ou Semgrep) : à évaluer
 - DAST (OWASP ZAP baseline) : à évaluer

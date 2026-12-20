@@ -2,29 +2,81 @@
 
 > Profil : tous. Régime : vivant. Seul document avec des cases à cocher.
 
+Périmètre de la V1 et choix techniques : [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md) (entrées du 2026-12-20). Failles citées (F1 à F13) : [SECURITY.md](architecture/SECURITY.md), section 9. Détail des constats : [audit 2026-12-20](audits/AUDIT_2026-12-20.md).
+
+Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que si la précédente est livrée, sauf mention contraire.
+
 ## En cours
-Ordre issu de l'[audit 2026-12-20](audits/AUDIT_2026-12-20.md), section 5.
-- [ ] Failles critiques F1 et F2, avec tests de permission ([SECURITY.md](architecture/SECURITY.md), section 9)
-- [ ] Faille F3 : passer à Django 5.2 LTS, mettre à jour sqlparse et setuptools
-- [ ] Failles élevées F4 à F8
-- [ ] QR code et scan : URL encodée, lien vers la page de scan, redirection vers la connexion (audit section 1)
-- [ ] Photo de la fiche de présence dans le formulaire de contrôle
-- [ ] Création et modification de technicien côté backoffice (champ `type_contrat` inexistant)
-- [ ] Décider et écrire les définitions de la semaine, de la couverture et du taux de présence, puis les appliquer partout
+
+### Phase 0 : sécuriser l'existant
+- [ ] F1 : `@login_required` sur les vues de gestion des comptes
+- [ ] F2 : contrôle de rôle centralisé (décorateur ou mixin) sur tout le backoffice
+- [ ] Tests de permission par rôle sur chaque vue (anonyme, superviseur, administration, direction)
+- [ ] F5 : actions d'écriture en POST (désactivation, suppression, retrait d'affectation, résolution d'incident)
+- [ ] F6 : démarrage refusé sans `SECRET_KEY` hors debug ; `URL_QR` lu dans l'environnement
+- [ ] F8 : réglages HTTPS (HSTS, redirection SSL, cookies sécurisés)
+- [ ] F11 : validation par formulaire dans `admin_site_detail` et `couverture_hebdo`
+- [ ] F13 : retirer les données personnelles réelles et le mot de passe faible des commandes d'amorçage ; supprimer les commandes `old_seed_*`
 
 ## Ensuite
-- [ ] Failles moyennes F9 à F13
-- [ ] Refactorisation en services et contrôle d'accès centralisé (audit section 3)
-- [ ] Lint ruff et audit des dépendances dans la CI
-- [ ] Export des rapports (CSV ou PDF)
+
+### Phase 1 : socle technique
+- [ ] F3 : Django 5.2 LTS, sqlparse et setuptools à jour ; `check --deploy` propre
+- [ ] `ruff check --fix` sur tout le code, retrait de `tomlkit`
+- [ ] CI : ruff et pip-audit en plus des tests
+- [ ] pytest-django
+- [ ] Couche de services par domaine ; enregistrement d'un contrôle dans une transaction atomique
+- [ ] Une seule définition du quota, de la semaine, de la couverture et du taux de présence, après décision écrite au journal
+- [ ] `STORAGES` avec django-storages (système de fichiers en développement)
+- [ ] F4 : séparer médias publics et privés, médias privés servis par Nginx (X-Accel-Redirect) après contrôle d'accès
+- [ ] F12 : taille maximale des fichiers envoyés
+- [ ] F9 : django-axes sur la connexion
+- [ ] Endpoint /health, logs JSON sans donnée confidentielle
+- [ ] Suivi des erreurs : choisir entre Sentry et GlitchTip, puis l'installer
+- [ ] File de tâches PostgreSQL : choisir entre Procrastinate et django-q2, puis l'installer
+- [ ] Sauvegardes : base et médias chiffrés, copie tirée depuis le poste local, restauration testée (SECURITY section 8)
+
+### Phase 2 : socle frontend
+- [ ] Vite avec django-vite, Tailwind CSS v4, Basecoat UI
+- [ ] Lucide embarqué, version figée (F10)
+- [ ] HTMX, Alpine.js, django-template-partials
+- [ ] Gabarits de base Basecoat : site public, backoffice, PWA
+- [ ] Réécriture des templates daisyUI existants en Basecoat (coût accepté au journal)
+
+### Phase 3 : site vitrine et demande de devis
+- [ ] Apps `vitrine` et `devis` ; site vitrine sur le domaine principal
+- [ ] Contenu du site vitrine : <à renseigner : pages, textes, services présentés>
+- [ ] Formulaire de devis : champs à renseigner par le propriétaire, champ piège anti-robots, limite de débit
+- [ ] E-mail de confirmation et de notification par la file de tâches ; choix du fournisseur d'e-mail transactionnel
+- [ ] Classification des données de devis dans SECURITY section 1
+
+### Phase 4 : backoffice d'exploitation
+- [ ] Backoffice sur un sous-domaine, en HTMX
+- [ ] Traitement des devis reçus : <à renseigner : statuts et circuit de traitement>
+- [ ] Tableaux rendus par le serveur (tri, filtres, pagination)
+- [ ] Tableaux de bord ECharts (couverture, présence, incidents, qualité)
 - [ ] Écran d'activité des superviseurs
-- [ ] PWA pour les superviseurs ([décision](JOURNAL_DECISIONS.md))
-- [ ] Configuration 12-factor complète : `URL_QR` sorti de settings.py, démarrage refusé sans `SECRET_KEY` hors debug
-- [ ] Préparer le passage au stockage objet : séparer médias publics et fichiers privés
-- [ ] Endpoint /health et logs JSON (socle de [CONVENTIONS.md](../rules/CONVENTIONS.md))
-- [ ] Renseigner la classification des données et les statuts de [SECURITY.md](architecture/SECURITY.md)
-- [ ] Avant la mise en production : créer docs/GO_LIVE.md et docs/RUNBOOK_INCIDENT.md
+- [ ] Export des rapports (CSV ou PDF), généré par la file de tâches
+- [ ] Création et modification de technicien (champ `type_contrat` inexistant aujourd'hui)
+
+### Phase 5 : PWA des superviseurs
+- [ ] Recenser les téléphones des superviseurs (Android ou iPhone) : Background Sync n'existe pas sur iOS
+- [ ] Manifeste et service worker Workbox, application installable
+- [ ] API de synchronisation DRF sous /api/v1/ (session Django et CSRF), schéma OpenAPI
+- [ ] Parcours « faire un contrôle » hors ligne en Alpine.js avec Dexie.js
+- [ ] UUID généré sur l'appareil, envois rejoués sans doublon, revalidation serveur du pointage (F7)
+- [ ] Photos compressées sur l'appareil, photo de la fiche de présence
+- [ ] QR code et scan : URL encodée correcte, accès à la page de scan, redirection vers la connexion
+- [ ] Tests Playwright du parcours hors ligne
+- [ ] Mettre à jour SECURITY.md pour l'API exposée (périmètre, CORS, tests du schéma)
+
+### Avant la mise en production
+- [ ] Créer docs/GO_LIVE.md et docs/RUNBOOK_INCIDENT.md
+- [ ] Renseigner les statuts de SECURITY.md, dont la classification des données
+- [ ] Déclaration des traitements de données personnelles à l'APDP
 
 ## Reporté
-- V2 gestion RH (profils RH, congés) : hors périmètre V1, voir [SPECIFICATION_FONCTIONNELLE.md](SPECIFICATION_FONCTIONNELLE.md), section 9.
-- Remplacement du système de fichiers par un stockage objet : ultérieurement, le système de fichiers suffit en développement.
+- Gestion administrative et RH (profils RH, contrats, congés) : après la V1, voir [SPECIFICATION_FONCTIONNELLE.md](SPECIFICATION_FONCTIONNELLE.md), section 9.
+- Remplacement du système de fichiers par un stockage objet en production : le moment reste à décider ; le code y est préparé en phase 1.
+- Tabulator : seulement pour une vraie grille éditable de plusieurs milliers de lignes.
+- Celery et Redis : seulement si le volume de tâches dépasse la file PostgreSQL.

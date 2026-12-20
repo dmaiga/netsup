@@ -6,20 +6,21 @@
 Configuration choisie au démarrage, pas l'état du projet.
 - Langue du code : français sans accents. Les documents Markdown gardent leurs accents.
 - Vocabulaire du propriétaire : noms par défaut du skill (rules, docs, architecture) ; applications Django users, sites, controles.
-- Stack : Django 4.2, Python 3.13, PostgreSQL (SQLite en développement), templates Django rendus côté serveur avec Tailwind, daisyUI et Lucide, WhiteNoise pour les fichiers statiques.
+- Stack : actuelle Django 4.2, templates avec Tailwind et daisyUI par CDN ; cible décidée au [journal](../docs/JOURNAL_DECISIONS.md) le 2026-12-20 : Django 5.2 LTS, Python 3.13, PostgreSQL (SQLite en développement), templates Django, django-template-partials, HTMX, Alpine.js, Tailwind CSS v4, Basecoat UI, Lucide, ECharts, Vite, Workbox, Dexie.js, Django REST Framework, file de tâches PostgreSQL, Gunicorn et Nginx.
 - Lecteurs de la documentation : les agents entre les sessions, et le propriétaire en cas de problème.
 - Niveau, type de projet, criticité : léger, PROFESSIONAL, standard.
 - Hébergement par environnement : VPS (serveur maîtrisé).
-- Données personnelles : oui (classification dans [SECURITY.md](../docs/architecture/SECURITY.md), section 1). API exposée : non. Dépendances externes : CDN Tailwind, daisyUI, Lucide et Google Fonts. Tâches asynchrones : non. Réplication : non.
+- Données personnelles : oui (classification dans [SECURITY.md](../docs/architecture/SECURITY.md), section 1). API exposée : oui à partir de la PWA, limitée à la synchronisation, même domaine. Dépendances externes : CDN Tailwind, daisyUI, Lucide et Google Fonts aujourd'hui, embarqués par Vite à terme ; fournisseur d'e-mail transactionnel. Tâches asynchrones : oui (file PostgreSQL). Réplication : non.
 - Palier de supervision : aucun (noyau minimal obligatoire).
 
 ## Objectif
-Chaque site est contrôlé au moins deux fois par semaine et la direction en suit le résultat. Le détail métier va dans ARCHITECTURE.md.
+Chaque site est contrôlé au moins deux fois par semaine et la direction en suit le résultat ; les demandes de devis reçues par le site vitrine sont traitées dans le backoffice. Le détail métier va dans ARCHITECTURE.md.
 
 ## Socle technique
 - Configuration 12-factor : secrets et paramètres hors du code, démarrage refusé si une valeur obligatoire manque.
 - Logs structurés en JSON, endpoint /health public minimal.
 - Si Django : modèle User personnalisé défini avant la première migration.
+- Si API exposée : versionnée (/api/v1/), schéma OpenAPI généré par le backend.
 - UUID pour les identifiants exposés, dates en UTC au format ISO 8601.
 - Monolithe organisé par domaines métier tant que le besoin de séparer n'est pas démontré.
 

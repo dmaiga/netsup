@@ -3,7 +3,7 @@
 > Profil : Architecte applicatif. Régime : vivant (mis à jour dans le même commit que le changement qu'il décrit).
 
 ## Vue d'ensemble
-Monolithe Django. Les superviseurs font les visites de contrôle des sites (pointage des techniciens, qualité, incidents, photos, GPS) ; la direction suit ces contrôles par des tableaux de bord et des rapports. Interface direction rendue côté serveur ; une PWA est prévue pour les superviseurs. Le besoin métier détaillé est dans [SPECIFICATION_FONCTIONNELLE.md](../SPECIFICATION_FONCTIONNELLE.md).
+Monolithe Django. Aujourd'hui : les superviseurs font les visites de contrôle des sites (pointage des techniciens, qualité, incidents, photos, GPS) ; la direction suit ces contrôles par des tableaux de bord et des rapports. Cible de la V1 (décidée au [journal](../JOURNAL_DECISIONS.md) le 2026-12-20) : site vitrine avec demande de devis sur le domaine principal ; backoffice rendu côté serveur et PWA des superviseurs sur un sous-domaine. Plan de livraison : [ROADMAP.md](../ROADMAP.md). Le besoin métier détaillé est dans [SPECIFICATION_FONCTIONNELLE.md](../SPECIFICATION_FONCTIONNELLE.md).
 
 ## Composants et flux
 - users : utilisateurs et rôles, connexion par téléphone (users/backend.py), techniciens, tableaux de bord, rapports, gestion du personnel.
@@ -11,6 +11,8 @@ Monolithe Django. Les superviseurs font les visites de contrôle des sites (poin
 - controles : formulaire de contrôle avec pointage nominal, historique, scan QR.
 - Flux principal : le superviseur ouvre un site (liste ou QR code), saisit le contrôle et le pointage ; le contrôle alimente les vues de la direction.
 - Stockage des fichiers : système de fichiers (media/) en développement, stockage objet ultérieurement.
+- Apps cibles : vitrine, devis, controles, sites, rapports, puis rh. Les apps users, sites et controles existent.
+- PWA : seul le parcours « faire un contrôle » fonctionne hors ligne (Dexie.js), synchronisé par l'API DRF sous /api/v1/ ; le reste passe par le rendu serveur et HTMX.
 
 ## Règles métier et rôles
 - Rôles : superviseur, administration, direction (champ `role` de users.User).
