@@ -26,7 +26,8 @@ Tests : `DEBUG=True coverage run manage.py test && coverage report`.
 | Vérifier la sécurité, les sauvegardes | [docs/architecture/SECURITY.md](docs/architecture/SECURITY.md) |
 | Retrouver pourquoi on a décidé X | [docs/JOURNAL_DECISIONS.md](docs/JOURNAL_DECISIONS.md) |
 | Voir les erreurs déjà rencontrées | [docs/JOURNAL_INCIDENTS.md](docs/JOURNAL_INCIDENTS.md) |
+| Lire les audits (figés, datés) | [docs/audits/](docs/audits/) |
 
 ## Correspondance avec le skill
-- Arborescence du skill reprise telle quelle (rules/, docs/, docs/architecture/).
+- Arborescence du skill reprise telle quelle (rules/, docs/, docs/architecture/, docs/audits/).
 - docs/SPECIFICATION_FONCTIONNELLE.md = ancien README.md (documentation V1.1), propre au projet, sans équivalent dans le skill. Figé daté.
