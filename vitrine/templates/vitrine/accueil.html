@@ -1,4 +1,5 @@
 {% extends "vitrine/base_public.html" %}
+{% load static %}
 {% block content %}
 <section class="bg-gradient-to-b from-primary/5 to-background">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2 md:items-center md:py-24">
@@ -11,16 +12,8 @@
                 <a href="tel:{{ entreprise.telephone|cut:' ' }}" class="btn" data-variant="outline" data-size="lg"><i data-lucide="phone"></i> {{ entreprise.telephone }}</a>
             </div>
         </div>
-        <div class="grid grid-cols-3 gap-4 md:grid-cols-1">
-            {% for c in chiffres %}
-            <div class="card gap-1 py-5">
-                <section class="px-5">
-                    <p class="text-3xl font-bold text-primary">{{ c.valeur }}</p>
-                    <p class="text-sm text-muted-foreground">{{ c.libelle }}</p>
-                </section>
-            </div>
-            {% endfor %}
-        </div>
+        <img src="{% static image_accueil.fichier %}" alt="{{ image_accueil.texte }}" width="640" height="480"
+             class="aspect-[4/3] w-full rounded-xl border object-cover shadow-sm" fetchpriority="high">
     </div>
 </section>
 

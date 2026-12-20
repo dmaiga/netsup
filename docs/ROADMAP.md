@@ -53,6 +53,7 @@ Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que s
 - [x] Formulaires de devis et de contact : prénom, nom, e-mail, téléphone, besoin ; champ piège anti-robots, 5 envois par heure et par adresse IP
 - [x] Notification par e-mail via la file de tâches (destinataires : NOTIFICATIONS_EMAIL)
 - [ ] Remplacer le contenu provisoire de vitrine/contenu.py (coordonnées, textes, services) par les informations de NETSUP
+- [ ] Remplacer l'illustration de l'accueil par une photo NETSUP (IMAGE_ACCUEIL dans vitrine/contenu.py)
 - [ ] Valider le texte de la page « Données personnelles »
 - [ ] Choisir le fournisseur d'e-mail transactionnel et renseigner les variables EMAIL_*
 - [ ] Classer les données de devis et de contact dans SECURITY section 1

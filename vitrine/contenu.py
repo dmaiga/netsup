@@ -2,7 +2,6 @@
 
 PROVISOIRE : textes rédigés à partir des usages du marché, en attendant les informations de NETSUP.
 Toute valeur marquée « À COMPLÉTER » doit être remplacée avant la mise en ligne publique.
-Seuls les chiffres de la section « chiffres » viennent de la spécification fonctionnelle V1.1.
 """
 
 ENTREPRISE = {
@@ -19,6 +18,10 @@ ENTREPRISE = {
     "adresse": "Adresse à compléter, Bamako",
     "horaires": "Du lundi au samedi, de 8 h à 18 h",
 }
+
+# Image de la section d'accueil, chemin dans les fichiers statiques.
+# À COMPLÉTER : remplacer l'illustration provisoire par une photo d'une équipe ou d'un site NETSUP.
+IMAGE_ACCUEIL = {"fichier": "vitrine/hero.svg", "texte": "Bâtiment de bureaux entretenu par NETSUP"}
 
 SERVICES = [
     {
@@ -51,13 +54,6 @@ SERVICES = [
         "titre": "Interventions ponctuelles",
         "texte": "Grand nettoyage, préparation d'un évènement ou remise en état avant une visite.",
     },
-]
-
-# Chiffres tirés de la spécification fonctionnelle V1.1
-CHIFFRES = [
-    {"valeur": "200+", "libelle": "sites entretenus"},
-    {"valeur": "2", "libelle": "contrôles qualité par site et par semaine"},
-    {"valeur": "1", "libelle": "superviseur attitré pour chaque site"},
 ]
 
 ENGAGEMENTS = [

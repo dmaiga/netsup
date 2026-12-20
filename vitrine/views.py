@@ -14,7 +14,7 @@ def _contexte(**extra):
     return {
         "entreprise": contenu.ENTREPRISE,
         "services": contenu.SERVICES,
-        "chiffres": contenu.CHIFFRES,
+        "image_accueil": contenu.IMAGE_ACCUEIL,
         "engagements": contenu.ENGAGEMENTS,
         "etapes": contenu.ETAPES,
         **extra,
