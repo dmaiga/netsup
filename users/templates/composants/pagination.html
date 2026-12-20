@@ -1,0 +1,16 @@
+{% comment %}Pagination. Paramètres : page (objet Page), parametre (nom du paramètre GET, défaut « page »).{% endcomment %}
+{% if page.has_other_pages %}
+{% with p=parametre|default:"page" %}
+<nav class="flex items-center justify-between gap-2 pt-4" aria-label="Pagination">
+    <p class="text-sm text-muted-foreground">Page {{ page.number }} sur {{ page.paginator.num_pages }}</p>
+    <div class="flex gap-2">
+        {% if page.has_previous %}
+        <a class="btn" data-variant="outline" data-size="sm" href="?{% for k, v in request.GET.items %}{% if k != p %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}{{ p }}={{ page.previous_page_number }}"><i data-lucide="chevron-left"></i> Précédent</a>
+        {% endif %}
+        {% if page.has_next %}
+        <a class="btn" data-variant="outline" data-size="sm" href="?{% for k, v in request.GET.items %}{% if k != p %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}{{ p }}={{ page.next_page_number }}">Suivant <i data-lucide="chevron-right"></i></a>
+        {% endif %}
+    </div>
+</nav>
+{% endwith %}
+{% endif %}

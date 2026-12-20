@@ -18,14 +18,14 @@ class SiteForm(forms.ModelForm):
         ]
 
         widgets = {
-            "nom": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
-            "client_nom": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
-            "adresse": forms.Textarea(attrs={"class": "textarea textarea-bordered w-full", "rows": 2}),
-            "nombre_techniciens_prevus": forms.NumberInput(attrs={"class": "input input-bordered w-full"}),
-            "latitude": forms.NumberInput(attrs={"class": "input input-bordered w-full", "step": "any"}),
-            "longitude": forms.NumberInput(attrs={"class": "input input-bordered w-full", "step": "any"}),
-            "superviseur": forms.Select(attrs={"class": "select select-bordered w-full"}),
-            "actif": forms.CheckboxInput(attrs={"class": "toggle toggle-primary"}),
+            "nom": forms.TextInput(attrs={"class": "input"}),
+            "client_nom": forms.TextInput(attrs={"class": "input"}),
+            "adresse": forms.Textarea(attrs={"class": "textarea", "rows": 2}),
+            "nombre_techniciens_prevus": forms.NumberInput(attrs={"class": "input"}),
+            "latitude": forms.NumberInput(attrs={"class": "input", "step": "any"}),
+            "longitude": forms.NumberInput(attrs={"class": "input", "step": "any"}),
+            "superviseur": forms.Select(attrs={"class": "select w-full"}),
+            "actif": forms.CheckboxInput(attrs={"class": "input", "role": "switch"}),
         }
 
 
@@ -42,12 +42,12 @@ class SuperviseurSiteForm(forms.ModelForm):
         ]
 
         widgets = {
-            "nom": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
-            "client_nom": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
-            "adresse": forms.Textarea(attrs={"class": "textarea textarea-bordered w-full", "rows": 2}),
-            "nombre_techniciens_prevus": forms.NumberInput(attrs={"class": "input input-bordered w-full"}),
-            "latitude": forms.NumberInput(attrs={"class": "input input-bordered w-full", "step": "any"}),
-            "longitude": forms.NumberInput(attrs={"class": "input input-bordered w-full", "step": "any"}),
+            "nom": forms.TextInput(attrs={"class": "input"}),
+            "client_nom": forms.TextInput(attrs={"class": "input"}),
+            "adresse": forms.Textarea(attrs={"class": "textarea", "rows": 2}),
+            "nombre_techniciens_prevus": forms.NumberInput(attrs={"class": "input"}),
+            "latitude": forms.NumberInput(attrs={"class": "input", "step": "any"}),
+            "longitude": forms.NumberInput(attrs={"class": "input", "step": "any"}),
         }
 
 

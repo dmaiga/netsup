@@ -8,10 +8,17 @@ class UserFormTest(TestCase):
     def test_user_form_valid(self):
 
         form = UserForm(
-            data={"username": "admin1", "telephone": "70000011", "role": "admin", "password": "password123"}
+            data={"username": "admin1", "telephone": "70000011", "role": "admin", "password": "Mot-de-passe-solide-42"}
         )
 
         self.assertTrue(form.is_valid())
+
+    def test_mot_de_passe_trop_faible_refuse(self):
+        form = UserForm(
+            data={"username": "admin2", "telephone": "70000014", "role": "admin", "password": "password123"}
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("password", form.errors)
 
     def test_user_form_missing_username(self):
 

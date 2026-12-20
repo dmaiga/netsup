@@ -1,66 +1,35 @@
 {% extends "base_admin.html" %}
-
+{% block titre_page %}{{ compte.full_name }}{% endblock %}
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <div class="flex justify-between items-center mb-6">
-        <a href="{% url 'user_list' %}" class="text-xs font-black text-slate-400 uppercase flex items-center gap-2 hover:text-brandBlue transition-colors">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour à la liste
-        </a>
-        <a href="{% url 'user_update' user.pk %}" class="btn btn-sm btn-ghost text-brandBlue font-black">
-            <i data-lucide="edit-3" class="w-4 h-4 mr-2"></i> MODIFIER LE PROFIL
-        </a>
-    </div>
+<a href="{% url 'user_list' %}" class="btn -ml-2" data-variant="ghost" data-size="sm"><i data-lucide="arrow-left"></i> Personnel</a>
 
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-slate-50 p-8 border-b border-slate-100 flex flex-col items-center">
-            <div class="relative">
-                <div class="w-24 h-24 rounded-2xl bg-white shadow-md border-4 border-white overflow-hidden mb-4">
-                    {% if user.photo %}
-                        <img src="{{ user.photo.url }}" class="w-full h-full object-cover">
-                    {% else %}
-                        <div class="w-full h-full flex items-center justify-center bg-brandBlue/10 text-brandBlue text-2xl font-black">
-                            {{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}
-                        </div>
-                    {% endif %}
-                </div>
-                <div class="absolute -bottom-2 -right-2">
-                    {% if user.is_active %}
-                        <span class="badge badge-success border-4 border-white h-6 w-6 rounded-full p-0" title="Actif"></span>
-                    {% else %}
-                        <span class="badge badge-error border-4 border-white h-6 w-6 rounded-full p-0" title="Inactif"></span>
-                    {% endif %}
-                </div>
-            </div>
-            <h1 class="text-2xl font-black text-slate-800 uppercase tracking-tight">{{ user.first_name }} {{ user.last_name }}</h1>
-            <p class="text-slate-400 font-bold text-xs mt-1">@{{ user.username }}</p>
-        </div>
-
-        <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Information de contact</label>
-                <div class="flex items-center gap-3 text-slate-700">
-                    <i data-lucide="phone" class="w-4 h-4 text-brandBlue"></i>
-                    <span class="font-bold">{{ user.telephone|default:"Non renseigné" }}</span>
-                </div>
-            </div>
-
-            <div>
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Rôle Plateforme</label>
-                <div class="flex items-center gap-3">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-brandBlue"></i>
-                    <span class="badge badge-primary bg-brandBlue/10 border-none text-brandBlue font-black text-[10px] px-4 uppercase">
-                        {{ user.role|default:"Superviseur" }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="md:col-span-2 pt-4 border-t border-slate-50">
-                <div class="flex justify-between items-center text-xs">
-                    <span class="text-slate-400 font-medium">Dernière connexion :</span>
-                    <span class="text-slate-600 font-bold">{{ user.last_login|date:"d M Y à H:i"|default:"Jamais" }}</span>
-                </div>
-            </div>
+<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-4">
+        {% if compte.photo %}<img src="{{ compte.photo.url }}" alt="" class="size-16 rounded-md object-cover">
+        {% else %}<span class="flex size-16 items-center justify-center rounded-md bg-muted text-lg font-semibold">{{ compte.username|slice:":2"|upper }}</span>{% endif %}
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">{{ compte.full_name }}</h1>
+            <p class="text-sm text-muted-foreground">{{ compte.username }} · {{ compte.get_role_display }}</p>
         </div>
     </div>
+    <div class="flex gap-2">
+        <form method="post" action="{% url 'user_toggle_active' compte.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn" data-variant="outline">{% if compte.is_active %}<i data-lucide="user-x"></i> Désactiver{% else %}<i data-lucide="user-check"></i> Réactiver{% endif %}</button>
+        </form>
+        <a href="{% url 'user_update' compte.pk %}" class="btn"><i data-lucide="pencil"></i> Modifier</a>
+    </div>
+</div>
+
+<div class="card max-w-xl">
+    <header><h2>Informations</h2></header>
+    <section>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt class="text-muted-foreground">Téléphone</dt><dd>{{ compte.telephone|default:"—" }}</dd>
+            <dt class="text-muted-foreground">Statut</dt><dd>{% if compte.is_active %}Actif{% else %}Désactivé{% endif %}</dd>
+            <dt class="text-muted-foreground">Créé le</dt><dd>{{ compte.created_at|date:"d/m/Y" }}</dd>
+            <dt class="text-muted-foreground">Dernière connexion</dt><dd>{{ compte.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</dd>
+        </dl>
+    </section>
 </div>
 {% endblock %}

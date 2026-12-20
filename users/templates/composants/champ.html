@@ -1,0 +1,14 @@
+{% comment %}Champ de formulaire Django. Paramètre : champ (BoundField).{% endcomment %}
+{% if champ.is_hidden %}{{ champ }}{% elif champ.widget_type == "checkbox" %}
+<label class="flex items-center justify-between gap-4 rounded-lg border p-3">
+    <span class="font-medium">{{ champ.label }}</span>
+    {{ champ }}
+</label>
+{% else %}
+<div class="grid gap-2">
+    <label class="label" for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
+    {{ champ }}
+    {% if champ.help_text %}<p class="text-xs text-muted-foreground">{{ champ.help_text }}</p>{% endif %}
+    {% for erreur in champ.errors %}<p class="text-sm text-destructive">{{ erreur }}</p>{% endfor %}
+</div>
+{% endif %}

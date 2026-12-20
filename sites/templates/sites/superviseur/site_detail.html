@@ -1,276 +1,51 @@
-<!-- templates/sites/superviseur/site_detail.html -->
-
 {% extends "base_sup.html" %}
-
+{% block titre_page %}{{ site.nom }}{% endblock %}
 {% block content %}
-
-<div class="min-h-screen bg-base-200/30">
-
-    <div class="p-4 md:p-6 max-w-7xl mx-auto">
-
-        <!-- Header -->
-        <div class="flex flex-col gap-5 mb-8">
-
-            <!-- Retour -->
-            <div>
-
-                <a href="{% url 'superviseur_sites' %}"
-                   class="btn btn-ghost btn-sm rounded-xl">
-
-                    <i data-lucide="arrow-left"
-                       class="w-4 h-4"></i>
-
-                    Retour aux sites
-
-                </a>
-
-            </div>
-
-            <!-- Site Infos -->
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-
-                <div>
-
-                    <div class="flex items-center gap-3">
-
-                        <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-
-                            <i data-lucide="building-2"
-                               class="w-7 h-7 text-primary"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h1 class="text-2xl md:text-3xl font-bold">
-                                {{ site.nom }}
-                            </h1>
-
-                            <p class="text-base-content/70 mt-1">
-                                {{ site.client_nom }}
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div>
-
-                    <a href="{% url 'affecter_technicien' site.id %}"
-                       class="btn btn-primary rounded-2xl w-full sm:w-auto">
-
-                        <i data-lucide="user-plus"
-                           class="w-4 h-4"></i>
-
-                        Affecter technicien
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-
-            <!-- Techniciens -->
-            <div class="stats shadow bg-base-100 border border-base-200">
-
-                <div class="stat">
-
-                    <div class="stat-figure text-primary">
-
-                        <i data-lucide="users"
-                           class="w-7 h-7"></i>
-
-                    </div>
-
-                    <div class="stat-title">
-                        Techniciens actifs
-                    </div>
-
-                    <div class="stat-value text-primary">
-                        {{ techniciens.count }}
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- Adresse -->
-            <div class="stats shadow bg-base-100 border border-base-200">
-
-                <div class="stat">
-
-                    <div class="stat-figure text-error">
-
-                        <i data-lucide="map-pin"
-                           class="w-7 h-7"></i>
-
-                    </div>
-
-                    <div class="stat-title">
-                        Adresse
-                    </div>
-
-                    <div class="stat-value text-lg leading-snug">
-                        {{ site.adresse }}
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Techniciens -->
-        <div class="card bg-base-100 shadow-md border border-base-200 rounded-3xl">
-
-            <div class="card-body">
-
-                <div class="flex items-center justify-between mb-6">
-
-                    <h2 class="card-title text-xl">
-                        Techniciens affectés
-                    </h2>
-
-                    <div class="badge badge-primary badge-lg">
-                        {{ techniciens.count }}
-                    </div>
-
-                </div>
-
-                {% if techniciens %}
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-
-                        {% for technicien in techniciens %}
-
-                        <div class="card bg-base-100 border border-slate-200 shadow-sm hover:shadow-lg transition-all rounded-3xl">
-
-                            <div class="card-body p-5">
-
-                                <!-- Top -->
-                                <div class="flex items-start gap-4">
-
-                                    <!-- Avatar -->
-                                    <div class="avatar">
-
-                                        {% if technicien.photo %}
-
-                                            <div class="w-16 rounded-2xl">
-
-                                                <img src="{{ technicien.photo.url }}"
-                                                     class="object-cover">
-
-                                            </div>
-
-                                        {% else %}
-
-                                            <div class="w-16 rounded-2xl bg-neutral text-neutral-content flex items-center justify-center">
-
-                                                <span class="text-xl font-bold">
-                                                    {{ technicien.nom|first }}
-                                                </span>
-
-                                            </div>
-
-                                        {% endif %}
-
-                                    </div>
-
-                                    <!-- Infos -->
-                                    <div class="flex-1 min-w-0">
-
-                                        <h3 class="font-bold text-lg truncate">
-                                            {{ technicien.prenom }} {{ technicien.nom }}
-                                        </h3>
-
-                                        <p class="text-sm text-slate-500 mt-1">
-                                            {{ technicien.telephone }}
-                                        </p>
-
-                                        <div class="badge badge-success badge-sm mt-3">
-                                            Actif
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="mt-6">
-
-                                    {% for affectation in technicien.affectations.all %}
-
-                                        {% if affectation.site == site and affectation.actif %}
-
-                                            <form method="post" action="{% url 'retirer_technicien' affectation.id %}">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn btn-error btn-sm rounded-xl w-full">
-                                                    <i data-lucide="user-minus" class="w-4 h-4"></i>
-                                                    Retirer du site
-                                                </button>
-                                            </form>
-
-                                        {% endif %}
-
-                                    {% endfor %}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        {% endfor %}
-
-                    </div>
-
-                {% else %}
-
-                    <!-- Empty State -->
-                    <div class="text-center py-14">
-
-                        <div class="w-20 h-20 rounded-full bg-base-200 flex items-center justify-center mx-auto mb-5">
-
-                            <i data-lucide="users"
-                               class="w-10 h-10 text-slate-300"></i>
-
-                        </div>
-
-                        <h3 class="text-2xl font-bold">
-                            Aucun technicien affecté
-                        </h3>
-
-                        <p class="text-slate-500 mt-3 mb-7 max-w-md mx-auto">
-                            Commencez par affecter un technicien à ce site.
-                        </p>
-
-                        <a href="{% url 'affecter_technicien' site.id %}"
-                           class="btn btn-primary rounded-2xl">
-
-                            <i data-lucide="user-plus"
-                               class="w-4 h-4"></i>
-
-                            Affecter un technicien
-
-                        </a>
-
-                    </div>
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
+<a href="{% url 'liste_site' %}" class="btn -ml-2" data-variant="ghost" data-size="sm"><i data-lucide="arrow-left"></i> Mes sites</a>
+
+<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ site.nom }}</h1>
+        <p class="text-sm text-muted-foreground">{{ site.client_nom|default:"Client non renseigné" }} · {{ site.adresse|default:"Adresse non renseignée" }}</p>
     </div>
-
+    <div class="flex gap-2">
+        <a href="{% url 'controle_site' site.id %}" class="btn" data-variant="outline"><i data-lucide="clipboard-check"></i> Contrôler</a>
+        <a href="{% url 'affecter_technicien' site.id %}" class="btn"><i data-lucide="user-plus"></i> Affecter</a>
+    </div>
 </div>
 
+<div class="grid grid-cols-2 gap-4">
+    {% include "composants/indicateur.html" with libelle="Techniciens affectés" valeur=affectations|length icone="users" only %}
+    {% include "composants/indicateur.html" with libelle="Effectif prévu" valeur=site.nombre_techniciens_prevus icone="target" only %}
+</div>
+
+<div class="card">
+    <header><h2>Équipe</h2></header>
+    <section class="divide-y">
+        {% for affectation in affectations %}
+        {% with technicien=affectation.technicien %}
+        <div class="flex items-center gap-3 py-3">
+            {% if technicien.photo %}
+            <img src="{{ technicien.photo.url }}" alt="" class="size-10 rounded-md object-cover">
+            {% else %}
+            <span class="flex size-10 items-center justify-center rounded-md bg-muted text-sm font-semibold">{{ technicien.prenom|first }}{{ technicien.nom|first }}</span>
+            {% endif %}
+            <div class="min-w-0 flex-1">
+                <a href="{% url 'technicien_detail' technicien.id %}" class="block truncate font-medium hover:underline">{{ technicien.prenom }} {{ technicien.nom }}</a>
+                <p class="text-xs text-muted-foreground">{{ technicien.telephone }} · depuis le {{ affectation.date_debut|date:"d/m/Y" }}</p>
+            </div>
+            <form method="post" action="{% url 'retirer_technicien' affectation.id %}" onsubmit="return confirm('Retirer ce technicien du site ?')">
+                {% csrf_token %}
+                <button type="submit" class="btn" data-variant="ghost" data-size="sm"><i data-lucide="user-minus"></i> Retirer</button>
+            </form>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="empty">
+            <header><h3>Aucun technicien affecté</h3><p>Affectez vos techniciens à ce site.</p></header>
+            <section><a href="{% url 'affecter_technicien' site.id %}" class="btn"><i data-lucide="user-plus"></i> Affecter</a></section>
+        </div>
+        {% endfor %}
+    </section>
+</div>
 {% endblock %}

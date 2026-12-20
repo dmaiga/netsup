@@ -1,0 +1,8 @@
+{% comment %}État de propreté d'un contrôle. Paramètre : controle.{% endcomment %}
+{% if controle.etat_proprete == "tres_propre" or controle.etat_proprete == "propre" %}
+<span class="badge" data-variant="secondary">{{ controle.get_etat_proprete_display }}</span>
+{% elif controle.etat_proprete == "moyen" %}
+<span class="badge" data-variant="outline">{{ controle.get_etat_proprete_display }}</span>
+{% else %}
+<span class="badge" data-variant="destructive">{{ controle.get_etat_proprete_display }}</span>
+{% endif %}

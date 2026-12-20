@@ -1,0 +1,7 @@
+{% comment %}Barre de taux en pourcentage. Paramètre : taux (entier ou None).{% endcomment %}
+<div class="flex items-center gap-2">
+    <div class="h-2 w-24 overflow-hidden rounded-full bg-muted">
+        <div class="h-full rounded-full {% if taux >= 90 %}bg-primary{% elif taux >= 70 %}bg-primary/60{% else %}bg-destructive{% endif %}" style="width: {{ taux|default:0 }}%"></div>
+    </div>
+    <span class="text-sm tabular-nums {% if taux is not None and taux < 70 %}text-destructive{% endif %}">{% if taux is None %}—{% else %}{{ taux }} %{% endif %}</span>
+</div>

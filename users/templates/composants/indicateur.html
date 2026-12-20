@@ -1,0 +1,10 @@
+{% comment %}Carte d'indicateur. Paramètres : libelle, valeur, detail (facultatif), icone.{% endcomment %}
+<div class="card gap-2 py-4">
+    <header class="px-4">
+        <p class="flex items-center gap-2 text-sm text-muted-foreground"><i data-lucide="{{ icone }}" class="size-4"></i>{{ libelle }}</p>
+    </header>
+    <section class="px-4">
+        <p class="text-2xl font-semibold tabular-nums">{{ valeur }}</p>
+        {% if detail %}<p class="text-xs text-muted-foreground">{{ detail }}</p>{% endif %}
+    </section>
+</div>

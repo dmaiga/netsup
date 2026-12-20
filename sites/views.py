@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from controles.indicateurs import VISITES_MIN_SEMAINE, bornes_semaine
 from sites.models import AffectationAgent, Site
@@ -150,6 +151,7 @@ def admin_site_detail(request, pk):
     )
 
 
+@require_POST
 @backoffice_requis
 def gestion_affectations(request, site_id):
     """
@@ -157,20 +159,13 @@ def gestion_affectations(request, site_id):
     Remplace l'ancienne logique FK par AffectationAgent M2M.
     """
     site = get_object_or_404(Site, pk=site_id)
-    affectations = (
-        AffectationAgent.objects.filter(site=site).select_related("technicien").order_by("-actif", "technicien__nom")
-    )
-
-    # Techniciens pas encore affectés à ce site
-    techniciens_deja = affectations.values_list("technicien_id", flat=True)
-    disponibles = Technicien.objects.filter(actif=True).exclude(id__in=techniciens_deja).order_by("nom")
 
     if request.method == "POST":
         action = request.POST.get("action")
 
         if action == "affecter":
             tech_id = request.POST.get("technicien_id")
-            tech = get_object_or_404(Technicien, id=tech_id)
+            tech = get_object_or_404(Technicien, id=tech_id, actif=True)
             aff, created = AffectationAgent.objects.get_or_create(technicien=tech, site=site, defaults={"actif": True})
             if not created:
                 aff.actif = True
@@ -189,15 +184,4 @@ def gestion_affectations(request, site_id):
             aff.save()
             messages.info(request, f"{aff.technicien} retiré(e) de {site.nom}.")
 
-        return redirect("gestion_affectations", site_id=site_id)
-
-    return render(
-        request,
-        "sites/admin_detail.html",
-        {
-            "site": site,
-            "affectations": affectations,
-            "techniciens_disponibles": disponibles,
-            "vue_affectations": True,
-        },
-    )
+    return redirect("admin_site_detail", pk=site_id)

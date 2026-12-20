@@ -1,152 +1,31 @@
-<!-- templates/sites/superviseur/liste_site.html -->
-
 {% extends "base_sup.html" %}
-
+{% block titre_page %}Mes sites{% endblock %}
 {% block content %}
-
-<div class="space-y-8">
-
-    <div class="flex items-center justify-between">
-
-        <div>
-
-            <h1 class="text-3xl font-bold">
-                Mes sites
-            </h1>
-
-            <p class="text-slate-500 mt-1">
-                Gérez vos sites et vos équipes terrain.
-            </p>
-
-        </div>
-
-        <a href="{% url 'create_site' %}"
-           class="btn btn-primary">
-
-            <i data-lucide="plus"></i>
-
-            Nouveau site
-
-        </a>
-
+<div class="flex items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Mes sites</h1>
+        <p class="text-sm text-muted-foreground">Sites dont vous êtes responsable et leurs équipes.</p>
     </div>
+    <a href="{% url 'create_site' %}" class="btn"><i data-lucide="plus"></i> Nouveau site</a>
+</div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {% for site in sites %}
-
-    <a href="{% url 'site_detail' site.id %}"
-       class="card bg-base-100 border border-slate-200 shadow-sm hover:shadow-lg active:scale-[0.98] transition-all duration-200">
-
-        <div class="card-body">
-
-            <div class="flex items-start justify-between">
-
-                <div>
-
-                    <h2 class="card-title text-lg">
-                        {{ site.nom }}
-                    </h2>
-
-                    <p class="text-sm text-slate-500">
-                        {{ site.client_nom }}
-                    </p>
-
-                </div>
-
-                <div class="badge badge-success gap-1">
-
-                    Actif
-
-                </div>
-
-            </div>
-
-            <div class="mt-4 space-y-3 text-sm">
-
-                <div class="flex items-center gap-2 text-slate-600">
-
-                    <i data-lucide="users"
-                       class="w-4 h-4"></i>
-
-                    <span>
-                        {{ site.get_agents_actifs.count }}
-                        technicien(s)
-                    </span>
-
-                </div>
-
-                <div class="flex items-center gap-2 text-slate-600">
-
-                    <i data-lucide="map-pin"
-                       class="w-4 h-4"></i>
-
-                    <span>
-                        {{ site.adresse|truncatechars:40 }}
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="card-actions justify-end mt-6">
-
-                <div class="btn btn-sm btn-outline pointer-events-none">
-
-                    Voir détails
-
-                </div>
-
-            </div>
-
-        </div>
-
+    <a href="{% url 'site_detail' site.id %}" class="card transition-colors hover:bg-muted/40">
+        <header>
+            <h2>{{ site.nom }}</h2>
+            <p>{{ site.client_nom|default:"Client non renseigné" }}</p>
+        </header>
+        <section class="space-y-1 text-sm text-muted-foreground">
+            <p class="flex items-center gap-2"><i data-lucide="users" class="size-4"></i>{{ site.get_agents_actifs.count }} affecté{{ site.get_agents_actifs.count|pluralize }} sur {{ site.nombre_techniciens_prevus }} prévu{{ site.nombre_techniciens_prevus|pluralize }}</p>
+            <p class="flex items-center gap-2"><i data-lucide="map-pin" class="size-4"></i>{{ site.adresse|default:"Adresse non renseignée"|truncatechars:40 }}</p>
+        </section>
     </a>
-
     {% empty %}
-
-    <div class="col-span-full">
-
-        <div class="hero bg-base-100 border border-dashed border-slate-300 rounded-2xl py-16">
-
-            <div class="hero-content text-center">
-
-                <div>
-
-                    <i data-lucide="map"
-                       class="w-14 h-14 mx-auto text-slate-300 mb-4"></i>
-
-                    <h2 class="text-2xl font-bold">
-                        Aucun site enregistré
-                    </h2>
-
-                    <p class="text-slate-500 mt-2 mb-6">
-                        Commencez par créer votre premier site terrain.
-                    </p>
-
-                    <a href="{% url 'create_site' %}"
-                       class="btn btn-primary">
-
-                        Créer un site
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
+    <div class="empty sm:col-span-2 lg:col-span-3">
+        <header><h3>Aucun site</h3><p>Créez votre premier site pour y affecter des techniciens.</p></header>
+        <section><a href="{% url 'create_site' %}" class="btn"><i data-lucide="plus"></i> Nouveau site</a></section>
     </div>
-
     {% endfor %}
-
 </div>
-
-</div>
-
-<script>
-    lucide.createIcons();
-</script>
-
 {% endblock %}

@@ -1,0 +1,59 @@
+{% comment %}Détail d'un contrôle, commun au superviseur et au backoffice. Paramètres : controle, pointages.{% endcomment %}
+<div class="grid grid-cols-3 gap-4">
+    {% include "composants/indicateur.html" with libelle="Prévus" valeur=controle.techniciens_prevus icone="users" only %}
+    {% include "composants/indicateur.html" with libelle="Présents" valeur=controle.techniciens_presents icone="user-check" only %}
+    {% include "composants/indicateur.html" with libelle="Absents" valeur=controle.techniciens_absents icone="user-x" only %}
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+    <div class="card">
+        <header><h2>Pointage</h2></header>
+        <section class="divide-y">
+            {% for p in pointages %}
+            <div class="flex items-center gap-3 py-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-md text-xs font-semibold {% if p.present %}bg-muted{% else %}bg-destructive/10 text-destructive{% endif %}">{{ p.technicien.prenom|slice:":1" }}{{ p.technicien.nom|slice:":1" }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate font-medium">{{ p.technicien.prenom }} {{ p.technicien.nom }}</p>
+                    {% if not p.present and p.motif_absence %}<p class="text-xs text-destructive">{{ p.get_motif_absence_display }}</p>{% endif %}
+                    {% if p.commentaire %}<p class="text-xs text-muted-foreground">{{ p.commentaire }}</p>{% endif %}
+                </div>
+                <span class="badge" data-variant="{% if p.present %}secondary{% else %}destructive{% endif %}">{% if p.present %}Présent{% else %}Absent{% endif %}</span>
+            </div>
+            {% empty %}
+            <p class="py-6 text-center text-sm text-muted-foreground">Aucun pointage nominatif pour ce contrôle.</p>
+            {% endfor %}
+        </section>
+    </div>
+
+    <div class="space-y-6">
+        <div class="card">
+            <header><h2>Évaluation</h2></header>
+            <section class="space-y-4 text-sm">
+                <div class="flex items-center justify-between"><span class="text-muted-foreground">Propreté</span>{% include "composants/badge_etat.html" with controle=controle only %}</div>
+                {% if controle.incident %}
+                <div role="alert" class="alert" data-variant="destructive">
+                    <i data-lucide="triangle-alert"></i>
+                    <h2>{% if controle.incident_resolu %}Incident résolu{% if controle.date_resolution %} le {{ controle.date_resolution|date:"d/m/Y" }}{% endif %}{% else %}Incident en cours{% endif %}</h2>
+                    <section>{{ controle.problemes }}</section>
+                </div>
+                {% endif %}
+                {% if controle.observations %}
+                <div><p class="text-muted-foreground">Observations</p><p>{{ controle.observations }}</p></div>
+                {% endif %}
+                {% if controle.gps_lat and controle.gps_long %}
+                <p class="flex items-center gap-2 text-xs text-muted-foreground"><i data-lucide="map-pin" class="size-4"></i>GPS : {{ controle.gps_lat|floatformat:5 }}, {{ controle.gps_long|floatformat:5 }}</p>
+                {% endif %}
+            </section>
+        </div>
+
+        {% if controle.photo_site or controle.photo_presence %}
+        <div class="card">
+            <header><h2>Photos</h2></header>
+            <section class="grid grid-cols-2 gap-3">
+                {% if controle.photo_site %}<figure><img src="{{ controle.photo_site.url }}" alt="Photo du site" class="aspect-square w-full rounded-md object-cover"><figcaption class="mt-1 text-xs text-muted-foreground">Site</figcaption></figure>{% endif %}
+                {% if controle.photo_presence %}<figure><img src="{{ controle.photo_presence.url }}" alt="Fiche de présence" class="aspect-square w-full rounded-md object-cover"><figcaption class="mt-1 text-xs text-muted-foreground">Fiche de présence</figcaption></figure>{% endif %}
+            </section>
+        </div>
+        {% endif %}
+    </div>
+</div>

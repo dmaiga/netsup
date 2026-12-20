@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="space-y-2">
+    {% for message in messages %}
+    <div role="alert" class="alert" {% if message.tags == "error" %}data-variant="destructive"{% endif %}>
+        <i data-lucide="{% if message.tags == 'error' %}circle-alert{% else %}circle-check{% endif %}"></i>
+        <h2>{{ message }}</h2>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

@@ -47,9 +47,9 @@ def site_detail(request, site_id):
 
     site = get_object_or_404(Site, id=site_id, superviseur=request.user)
 
-    techniciens = site.get_agents_actifs()
+    affectations = site.affectations.filter(actif=True).select_related("technicien").order_by("technicien__nom")
 
-    context = {"site": site, "techniciens": techniciens}
+    context = {"site": site, "affectations": affectations}
 
     return render(request, "sites/superviseur/site_detail.html", context)
 

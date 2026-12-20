@@ -1,0 +1,19 @@
+{% comment %}
+Carte de formulaire complète. Paramètres : form, titre, description (facultatif), bouton (libellé),
+retour (URL d'annulation), multipart (booléen).
+{% endcomment %}
+<form method="post" class="form card mx-auto max-w-2xl"{% if multipart %} enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    <header>
+        <h2>{{ titre }}</h2>
+        {% if description %}<p>{{ description }}</p>{% endif %}
+    </header>
+    <section class="grid gap-4">
+        {% for erreur in form.non_field_errors %}<div role="alert" class="alert" data-variant="destructive"><h2>{{ erreur }}</h2></div>{% endfor %}
+        {% for champ in form %}{% include "composants/champ.html" with champ=champ only %}{% endfor %}
+    </section>
+    <footer class="justify-end gap-2">
+        {% if retour %}<a href="{{ retour }}" class="btn" data-variant="outline">Annuler</a>{% endif %}
+        <button type="submit" class="btn">{{ bouton|default:"Enregistrer" }}</button>
+    </footer>
+</form>

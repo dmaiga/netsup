@@ -55,7 +55,6 @@ class BaseAcces(TestCase):
             reverse("admin_site_list"),
             reverse("admin_site_create"),
             reverse("admin_site_detail", args=[self.site.pk]),
-            reverse("gestion_affectations", args=[self.site.pk]),
         ]
 
     def routes_backoffice_post(self):
@@ -64,6 +63,7 @@ class BaseAcces(TestCase):
             reverse("user_toggle_active", args=[self.autre_superviseur.pk]),
             reverse("user_soft_delete", args=[self.autre_superviseur.pk]),
             reverse("technicien_soft_delete", args=[self.tech.pk]),
+            reverse("gestion_affectations", args=[self.site.pk]),
         ]
 
     def routes_superviseur_get(self):
@@ -214,3 +214,76 @@ class PointageTest(BaseAcces):
         reponse = self.client.post(reverse("controle_site", args=[self.site.pk]), self.donnees(self.tech.pk))
         self.assertEqual(reponse.status_code, 302)
         self.assertTrue(PointageAgent.objects.filter(technicien=self.tech, present=True).exists())
+
+
+class ConnexionTest(BaseAcces):
+    def test_retour_vers_la_page_demandee_apres_connexion(self):
+        suivant = reverse("controle_site", args=[self.site.pk])
+        reponse = self.client.post(
+            reverse("login"), {"telephone": "70000001", "password": "mdp-test-1", "next": suivant}
+        )
+        self.assertRedirects(reponse, suivant, fetch_redirect_response=False)
+
+    def test_redirection_externe_ignoree(self):
+        reponse = self.client.post(
+            reverse("login"), {"telephone": "70000001", "password": "mdp-test-1", "next": "https://pirate.example"}
+        )
+        self.assertRedirects(reponse, reverse("dashboard_superviseur"), fetch_redirect_response=False)
+
+    def test_deconnexion_uniquement_en_post(self):
+        self.client.force_login(self.superviseur)
+        self.assertEqual(self.client.get(reverse("logout")).status_code, 405)
+        self.assertEqual(self.client.post(reverse("logout")).status_code, 302)
+
+
+class GestionComptesTest(BaseAcces):
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def test_modifier_un_compte_sans_mot_de_passe_le_conserve(self):
+        self.client.post(
+            reverse("user_update", args=[self.superviseur.pk]),
+            {
+                "username": "sup",
+                "first_name": "Awa",
+                "last_name": "Diarra",
+                "telephone": "70000001",
+                "role": "superviseur",
+            },
+        )
+        self.superviseur.refresh_from_db()
+        self.assertTrue(self.superviseur.check_password("mdp-test-1"))
+
+    def test_creer_un_compte_avec_mot_de_passe(self):
+        self.client.post(
+            reverse("user_create"),
+            {
+                "username": "nouveau",
+                "first_name": "A",
+                "last_name": "B",
+                "telephone": "70000099",
+                "role": "direction",
+                "password": "Mot-de-passe-solide-42",
+            },
+        )
+        self.assertTrue(User.objects.get(username="nouveau").check_password("Mot-de-passe-solide-42"))
+
+    def test_creer_un_technicien(self):
+        self.client.post(
+            reverse("technicien_create_global"),
+            {"nom": "Keita", "prenom": "Sali", "telephone": "70000098", "genre": "F"},
+        )
+        self.assertTrue(Technicien.objects.filter(nom="Keita", matricule__startswith="TECH-").exists())
+
+
+class AffectationBackofficeTest(BaseAcces):
+    def test_retirer_puis_reaffecter(self):
+        self.client.force_login(self.admin)
+        url = reverse("gestion_affectations", args=[self.site.pk])
+        self.client.post(url, {"action": "retirer", "affectation_id": self.affectation.pk})
+        self.affectation.refresh_from_db()
+        self.assertFalse(self.affectation.actif)
+        reponse = self.client.post(url, {"action": "affecter", "technicien_id": self.tech.pk})
+        self.assertRedirects(reponse, reverse("admin_site_detail", args=[self.site.pk]), fetch_redirect_response=False)
+        self.affectation.refresh_from_db()
+        self.assertTrue(self.affectation.actif)

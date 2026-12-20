@@ -1,69 +1,44 @@
 {% extends "base_admin.html" %}
-
+{% block titre_page %}{{ tech.prenom }} {{ tech.nom }}{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <div class="flex items-center justify-between mb-8">
-        <a href="{% url 'user_list' %}" class="btn btn-ghost btn-sm gap-2">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour à la liste
-        </a>
-        <div class="flex gap-2">
-            <a href="{% url 'technicien_update' tech.pk %}" class="btn btn-sm btn-outline border-slate-200">
-                <i data-lucide="edit-3" class="w-4 h-4 mr-2"></i> Modifier la fiche
-            </a>
+<a href="{% url 'user_list' %}" class="btn -ml-2" data-variant="ghost" data-size="sm"><i data-lucide="arrow-left"></i> Personnel</a>
+
+<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-4">
+        {% include "composants/avatar_technicien.html" with technicien=tech taille="size-16" only %}
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">{{ tech.prenom }} {{ tech.nom }}</h1>
+            <p class="text-sm text-muted-foreground">{{ tech.matricule }} · {% if tech.actif %}Actif{% else %}Inactif{% endif %}</p>
         </div>
     </div>
+    <a href="{% url 'technicien_update' tech.pk %}" class="btn"><i data-lucide="pencil"></i> Modifier</a>
+</div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="space-y-6">
-            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
-                <div class="w-32 h-32 mx-auto rounded-2xl bg-slate-100 mb-4 overflow-hidden border-4 border-white shadow-md">
-                    {% if tech.photo %}
-                        <img src="{{ tech.photo.url }}" class="w-full h-full object-cover">
-                    {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-3xl font-black text-slate-300">
-                            {{ tech.prenom|slice:":1" }}{{ tech.nom|slice:":1" }}
-                        </div>
-                    {% endif %}
-                </div>
-                <h2 class="text-xl font-black text-slate-800 uppercase">{{ tech.prenom }} {{ tech.nom }}</h2>
-                <span class="badge badge-success text-white font-black text-[10px] uppercase mt-2">Agent Actif</span>
+<div class="grid gap-6 md:grid-cols-2">
+    <div class="card">
+        <header><h2>Informations</h2></header>
+        <section>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                <dt class="text-muted-foreground">Téléphone</dt><dd>{{ tech.telephone }}</dd>
+                <dt class="text-muted-foreground">Genre</dt><dd>{{ tech.get_genre_display }}</dd>
+                <dt class="text-muted-foreground">Date de naissance</dt><dd>{{ tech.date_naissance|date:"d/m/Y"|default:"—" }}</dd>
+                <dt class="text-muted-foreground">Quartier</dt><dd>{{ tech.quartier|default:"—" }}</dd>
+                <dt class="text-muted-foreground">Superviseur</dt><dd>{{ tech.superviseur.full_name|default:"—" }}</dd>
+            </dl>
+        </section>
+    </div>
+    <div class="card">
+        <header><h2>Affectations</h2></header>
+        <section class="divide-y">
+            {% for a in affectations %}
+            <div class="flex items-center justify-between gap-3 py-2">
+                <a href="{% url 'admin_site_detail' a.site.pk %}" class="font-medium hover:underline">{{ a.site.nom }}</a>
+                <span class="text-xs text-muted-foreground">{% if a.actif %}depuis le {{ a.date_debut|date:"d/m/Y" }}{% else %}du {{ a.date_debut|date:"d/m/Y" }} au {{ a.date_fin|date:"d/m/Y" }}{% endif %}</span>
             </div>
-
-            <div class="bg-brandBlue p-6 rounded-3xl text-white shadow-lg">
-                <p class="text-[10px] font-bold uppercase opacity-70 mb-1">Affectation Actuelle</p>
-                <p class="text-lg font-black uppercase">
-                    {% if site_actuel %}{{ site_actuel.nom }}{% else %}Non affecté{% endif %}
-                </p>
-                {% if site_actuel %}
-                <p class="text-[10px] mt-2 opacity-80 italic">Code site : {{ site_actuel.code_site }}</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <div class="md:col-span-2 space-y-6">
-            <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
-                <h3 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 border-b pb-4">Informations Personnelles</h3>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Téléphone</label>
-                        <p class="font-bold text-slate-700">{{ tech.telephone|default:"Non renseigné" }}</p>
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Type de Contrat</label>
-                        <p class="font-bold text-slate-700 uppercase">{{ tech.get_type_contrat_display }}</p>
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Date d'embauche</label>
-                        <p class="font-bold text-slate-700">{{ tech.date_creation|date:"d F Y" }}</p>
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">ID Interne</label>
-                        <p class="font-bold text-slate-700">#TECH-00{{ tech.id }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+            {% empty %}
+            <p class="py-4 text-sm text-muted-foreground">Aucune affectation.</p>
+            {% endfor %}
+        </section>
     </div>
 </div>
 {% endblock %}

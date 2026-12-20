@@ -1,244 +1,108 @@
 {% extends "base_sup.html" %}
-
+{% block titre_page %}Contrôle · {{ site.nom }}{% endblock %}
 {% block content %}
-<div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] flex flex-col items-center justify-center text-white">
-    <span class="loading loading-spinner loading-lg text-primary"></span>
-    <p class="mt-4 font-black uppercase tracking-widest text-sm">Enregistrement...</p>
-</div>
-<div class="mb-4">
-    <a href="{% url 'superviseur_sites' %}" class="btn btn-ghost btn-sm gap-2 px-0">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        Retour aux sites
-    </a>
+<a href="{% url 'superviseur_sites' %}" class="btn -ml-2" data-variant="ghost" data-size="sm"><i data-lucide="arrow-left"></i> Retour aux sites</a>
+
+<div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ site.nom }}</h1>
+    <p class="flex items-center gap-1 text-sm text-muted-foreground"><i data-lucide="map-pin" class="size-4"></i>{{ site.adresse|default:"Adresse non renseignée" }}</p>
 </div>
 
-<header class="mb-6">
-    <h1 class="text-2xl font-extrabold text-slate-800 leading-tight">
-        Contrôle : <span class="text-primary">{{ site.nom }}</span>
-    </h1>
-    <p class="text-sm text-slate-500 flex items-center gap-1 mt-1">
-        <i data-lucide="map-pin" class="w-3 h-3"></i> {{ site.adresse }}
-    </p>
-</header>
-
-<form id="controle-form" method="POST" enctype="multipart/form-data" class="space-y-6">
+<form method="post" enctype="multipart/form-data" class="form space-y-6"
+      x-data="{ envoi: false, incident: {{ form.incident.value|yesno:'true,false' }}, presents: 0, total: {% firstof site.nombre_techniciens_prevus agents|length %},
+                compter() { this.presents = this.$el.querySelectorAll('[data-pointage] input[role=switch]:checked').length } }"
+      x-init="compter(); navigator.geolocation?.getCurrentPosition(p => { $refs.lat.value = p.coords.latitude; $refs.long.value = p.coords.longitude })"
+      @change="compter()" @submit="envoi = true">
     {% csrf_token %}
-    <input type="hidden" name="gps_lat" id="gps_lat">
-    <input type="hidden" name="gps_long" id="gps_long">
-
+    <input type="hidden" name="gps_lat" x-ref="lat">
+    <input type="hidden" name="gps_long" x-ref="long">
     {{ pointage_formset.management_form }}
 
-    <!-- POINTAGE NOMINAL DES AGENTS -->
-    <div class="card bg-white border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-        <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-bold text-slate-700 flex items-center gap-2">
-                <i data-lucide="users" class="w-4 h-4 text-primary"></i>
-                Pointage 
-            </h3>
-            <div class="flex gap-3 text-xs ">
-                <span id="counter-presents" class="badge badge-success badge-outline">0 présents</span>
-                <span id="counter-absents" class="badge badge-error badge-outline">0 absents</span>
+    <div class="card">
+        <header>
+            <h2>Pointage</h2>
+            <p>Décochez les techniciens absents et précisez le motif.</p>
+            <div class="card-action flex gap-2">
+                <span class="badge" data-variant="secondary" x-text="presents + ' présent' + (presents > 1 ? 's' : '')"></span>
+                <span class="badge" data-variant="destructive" x-text="(total - presents) + ' absent' + (total - presents > 1 ? 's' : '')"></span>
             </div>
-        </div>
-
-        {% if agents %}
-        <div class="divide-y divide-slate-50">
+        </header>
+        <section class="divide-y">
             {% for form_p in pointage_formset %}
-            <div class="pointage-row p-4 flex flex-col gap-2 transition-all"
-                 data-present="{{ form_p.initial.present|default:'true' }}">
-
+            <div data-pointage class="space-y-3 py-3" x-data="{ present: {{ form_p.present.value|yesno:'true,false' }} }">
                 {{ form_p.technicien_id }}
-
-                <!-- Ligne principale : avatar + nom + toggle présent -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-black text-brandBlue text-xs shrink-0 avatar-initials">
-                        {{ form_p.initial.nom_affiche|slice:":1" }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-slate-800 text-sm truncate">{{ form_p.initial.nom_affiche }}</p>
-                        <p class="text-[10px] text-slate-400 uppercase font-bold">Agent de surface</p>
-                    </div>
-                    <label class="flex items-center gap-2 cursor-pointer shrink-0">
-                        <span class="text-xs font-bold text-slate-400 present-label">Présent</span>
-                        {{ form_p.present }}
-                    </label>
-                </div>
-
-                <!-- Zone absence (cachée si présent) -->
-                <div class="absence-zone hidden mt-1 p-3 bg-red-50 rounded-xl border border-red-100 space-y-2">
-                    <p class="text-[10px] font-bold text-red-600 uppercase tracking-wide">Motif d'absence</p>
-                    <div class="grid grid-cols-1 gap-2">
+                <label class="flex items-center gap-3">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold"
+                          :class="present ? 'bg-muted' : 'bg-destructive/10 text-destructive'">{{ form_p.initial.nom_affiche|slice:":1" }}</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate font-medium">{{ form_p.initial.nom_affiche }}</span>
+                        <span class="text-xs" :class="present ? 'text-muted-foreground' : 'text-destructive'" x-text="present ? 'Présent' : 'Absent'"></span>
+                    </span>
+                    {{ form_p.present }}
+                </label>
+                <div class="grid gap-2 sm:grid-cols-2" x-show="!present" x-cloak>
+                    <div class="grid gap-1">
+                        <label class="label" for="{{ form_p.motif_absence.id_for_label }}">Motif d'absence</label>
                         {{ form_p.motif_absence }}
+                    </div>
+                    <div class="grid gap-1">
+                        <label class="label" for="{{ form_p.commentaire.id_for_label }}">Commentaire</label>
                         {{ form_p.commentaire }}
                     </div>
                 </div>
+                {% if form_p.non_field_errors %}<p class="text-sm text-destructive">{{ form_p.non_field_errors.0 }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <div class="empty">
+                <header><h3>Aucun technicien affecté</h3><p>La direction peut en affecter depuis le backoffice.</p></header>
             </div>
             {% endfor %}
-        </div>
-        {% else %}
-        <div class="p-8 text-center text-slate-400 italic text-sm">
-            <i data-lucide="user-x" class="w-8 h-8 mx-auto mb-2 text-slate-200"></i>
-            Aucun agent affecté à ce site.<br>
-            <span class="text-xs">La direction peut en ajouter depuis le backoffice.</span>
-        </div>
-        {% endif %}
-
-        <!-- Résumé calculé -->
-        <div class="p-4 bg-slate-50 border-t border-slate-100">
-            <div class="grid grid-cols-3 gap-3 text-center">
-                <div>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase">Prévus</p>
-                    <p class="text-xl font-black text-slate-600">{{ site.nombre_techniciens_prevus }}</p>
-                </div>
-                <div>
-                    <p class="text-[10px] font-bold text-emerald-600 uppercase">Présents</p>
-                    <p class="text-xl font-black text-emerald-600" id="nb-presents">0</p>
-                </div>
-                <div>
-                    <p class="text-[10px] font-bold text-red-500 uppercase">Absents</p>
-                    <p class="text-xl font-black text-red-500" id="nb-absents">0</p>
-                </div>
-            </div>
-        </div>
+        </section>
+        <footer class="grid grid-cols-3 gap-2 border-t text-center">
+            <div><p class="text-xs text-muted-foreground">Prévus</p><p class="text-xl font-semibold tabular-nums">{{ site.nombre_techniciens_prevus }}</p></div>
+            <div><p class="text-xs text-muted-foreground">Présents</p><p class="text-xl font-semibold tabular-nums" x-text="presents"></p></div>
+            <div><p class="text-xs text-muted-foreground">Absents</p><p class="text-xl font-semibold tabular-nums text-destructive" x-text="total - presents"></p></div>
+        </footer>
     </div>
 
-    <!-- ÉTAT DU SITE -->
-    <div class="card bg-white border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-        <div class="p-4 bg-slate-50 border-b border-slate-100">
-            <h3 class="font-bold text-slate-700 flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4 text-warning"></i>
-                État du site
-            </h3>
-        </div>
-        <div class="p-5 space-y-4">
-            <div class="form-control">
-                <label class="label pb-1">
-                    <span class="label-text font-bold text-slate-400 text-xs uppercase">Qualité du nettoyage</span>
-                </label>
+    <div class="card">
+        <header><h2>État du site</h2></header>
+        <section class="grid gap-4">
+            <div class="grid gap-2">
+                <label class="label" for="{{ form.etat_proprete.id_for_label }}">Qualité du nettoyage</label>
                 {{ form.etat_proprete }}
-                {% if form.etat_proprete.errors %}
-                    <p class="text-error text-xs mt-1">{{ form.etat_proprete.errors.0 }}</p>
-                {% endif %}
+                {% if form.etat_proprete.errors %}<p class="text-sm text-destructive">{{ form.etat_proprete.errors.0 }}</p>{% endif %}
             </div>
-
-            <div class="flex items-center justify-between p-3 bg-red-50 rounded-xl border border-red-100">
-                <div class="flex flex-col">
-                    <span class="font-bold text-red-700">Incident à signaler</span>
-                    <span class="text-[10px] text-red-500 uppercase font-bold leading-none">Sécurité, propreté, matériel...</span>
-                </div>
+            <label class="flex items-center justify-between gap-4 rounded-lg border p-3">
+                <span>
+                    <span class="block font-medium">Incident à signaler</span>
+                    <span class="text-sm text-muted-foreground">Sécurité, propreté, matériel…</span>
+                </span>
                 {{ form.incident }}
-            </div>
-
-            <div id="probleme-box" class="form-control hidden">
-                <label class="label pb-1">
-                    <span class="label-text font-bold text-error text-xs uppercase">Description de l'incident</span>
-                </label>
+            </label>
+            <div class="grid gap-2" x-show="incident" x-cloak>
+                <label class="label" for="{{ form.problemes.id_for_label }}">Description de l'incident</label>
                 {{ form.problemes }}
-                {% if form.problemes.errors %}
-                    <p class="text-error text-xs mt-1">{{ form.problemes.errors.0 }}</p>
-                {% endif %}
             </div>
-
-            <div class="form-control">
-                <label class="label pb-1">
-                    <span class="label-text font-bold text-slate-400 text-xs uppercase">Observations libres</span>
-                </label>
+            {% if form.problemes.errors %}<p class="text-sm text-destructive">{{ form.problemes.errors.0 }}</p>{% endif %}
+            <div class="grid gap-2">
+                <label class="label" for="{{ form.observations.id_for_label }}">Observations</label>
                 {{ form.observations }}
             </div>
-        </div>
+        </section>
     </div>
 
-    <!-- PREUVES PHOTOS -->
-    <div class="card bg-white border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-        <div class="p-4 bg-slate-50 border-b border-slate-100">
-            <h3 class="font-bold text-slate-700 flex items-center gap-2">
-                <i data-lucide="camera" class="w-4 h-4 text-secondary"></i>
-                Photo (optionnelle)
-            </h3>
-        </div>
-        <div class="p-5 space-y-4">
-            <div class="form-control">
-                <label class="label pb-1">
-                    <span class="label-text font-bold text-slate-400 text-xs uppercase">Photo sur site</span>
-                </label>
-                {{ form.photo_site }}
-            </div>
-            
-        </div>
+    <div class="card">
+        <header><h2>Photo</h2><p>Facultative, prise sur place.</p></header>
+        <section class="grid gap-2">
+            <label class="label" for="{{ form.photo_site.id_for_label }}">Photo du site</label>
+            {{ form.photo_site }}
+            {% if form.photo_site.errors %}<p class="text-sm text-destructive">{{ form.photo_site.errors.0 }}</p>{% endif %}
+        </section>
     </div>
 
-<div class="pt-4 pb-12">
-        <button type="submit" class="btn btn-primary btn-lg w-full rounded-2xl shadow-lg shadow-primary/20 gap-3">
-            <i data-lucide="save" class="w-5 h-5"></i>
-            Enregistrer le contrôle
-        </button>
-    </div>
+    <button type="submit" class="btn w-full" data-size="lg" :disabled="envoi">
+        <i data-lucide="save"></i> <span x-text="envoi ? 'Enregistrement…' : 'Enregistrer le contrôle'">Enregistrer le contrôle</span>
+    </button>
 </form>
-
-<script>
-// GPS
-if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(function(pos){
-        document.getElementById("gps_lat").value = pos.coords.latitude;
-        document.getElementById("gps_long").value = pos.coords.longitude;
-    }, function(err){ console.warn("GPS:", err.message); });
-}
-
-// Incident toggle
-const incidentToggle = document.querySelector(".toggle-error");
-const problemeBox = document.getElementById("probleme-box");
-function toggleProbleme() {
-    if (incidentToggle && incidentToggle.checked) {
-        problemeBox.classList.remove("hidden");
-    } else {
-        problemeBox.classList.add("hidden");
-    }
-}
-if (incidentToggle) {
-    incidentToggle.addEventListener("change", toggleProbleme);
-    toggleProbleme();
-}
-
-// Pointage : toggle présent/absent + compteurs
-function updateCounters() {
-    const rows = document.querySelectorAll(".pointage-row");
-    let presents = 0, absents = 0;
-    rows.forEach(row => {
-        const cb = row.querySelector("input[type=checkbox]");
-        const absZone = row.querySelector(".absence-zone");
-        const label = row.querySelector(".present-label");
-        const avatar = row.querySelector(".avatar-initials");
-        if (cb && cb.checked) {
-            presents++;
-            if (absZone) absZone.classList.add("hidden");
-            if (label) { label.textContent = "Présent"; label.className = "text-xs font-bold text-emerald-600 present-label"; }
-            if (avatar) { avatar.className = avatar.className.replace(/bg-\S+/, '').replace(/text-\S+Blue/, '') + " bg-emerald-50 text-emerald-700"; }
-            row.classList.remove("bg-red-50/30");
-        } else {
-            absents++;
-            if (absZone) absZone.classList.remove("hidden");
-            if (label) { label.textContent = "Absent"; label.className = "text-xs font-bold text-red-500 present-label"; }
-            if (avatar) { avatar.className = avatar.className.replace(/bg-\S+/, '').replace(/text-\S+/, '') + " bg-red-50 text-red-400"; }
-            row.classList.add("bg-red-50/30");
-        }
-    });
-    document.getElementById("nb-presents").textContent = presents;
-    document.getElementById("nb-absents").textContent = absents;
-    const cpEl = document.getElementById("counter-presents");
-    const caEl = document.getElementById("counter-absents");
-    if (cpEl) cpEl.textContent = presents + " présent" + (presents > 1 ? "s" : "");
-    if (caEl) caEl.textContent = absents + " absent" + (absents > 1 ? "s" : "");
-}
-
-document.querySelectorAll(".pointage-row input[type=checkbox]").forEach(cb => {
-    cb.addEventListener("change", updateCounters);
-});
-// Init
-updateCounters();
-
-document.getElementById('controle-form').addEventListener('submit', function() {
-    document.getElementById('loading-overlay').classList.remove('hidden');
-    this.querySelector('button[type="submit"]').classList.add('btn-disabled');
-});
-</script>
 {% endblock %}

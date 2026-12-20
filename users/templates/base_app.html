@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% comment %}
+Mise en page à barre latérale (Basecoat). Les gabarits enfants fournissent la navigation
+(bloc navigation) et le contenu (bloc content).
+{% endcomment %}
+{% block corps %}
+<aside id="sidebar" class="sidebar" data-side="left" aria-hidden="false">
+    <nav aria-label="Navigation principale">
+        <header class="px-4 py-3">
+            <a href="{% block lien_accueil %}#{% endblock %}" class="flex items-baseline gap-2">
+                <span class="text-xl font-extrabold italic tracking-tighter"><span class="text-marque-bleu">NET</span><span class="text-marque-rouge">SUP</span></span>
+                <span class="text-xs text-muted-foreground">{% block espace %}{% endblock %}</span>
+            </a>
+        </header>
+        <section class="scrollbar">
+            {% block navigation %}{% endblock %}
+        </section>
+        <footer class="border-t p-3">
+            <div class="mb-2 flex items-center gap-3 px-1">
+                <span class="flex size-8 items-center justify-center rounded-md bg-muted text-xs font-semibold">{{ user.username|slice:":2"|upper }}</span>
+                <div class="min-w-0 text-sm">
+                    <p class="truncate font-medium">{{ user.full_name }}</p>
+                    <p class="truncate text-xs text-muted-foreground">{{ user.get_role_display }}</p>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn w-full justify-start" data-variant="ghost" data-size="sm">
+                    <i data-lucide="log-out"></i> Déconnexion
+                </button>
+            </form>
+        </footer>
+    </nav>
+</aside>
+
+<main class="min-w-0 flex-1">
+    <header class="sticky top-0 z-10 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur">
+        <button type="button" class="btn" data-variant="ghost" data-size="icon" aria-label="Afficher ou masquer le menu"
+                onclick="document.getElementById('sidebar').toggle()">
+            <i data-lucide="panel-left"></i>
+        </button>
+        <div class="min-w-0 flex-1 truncate text-sm font-medium">{% block titre_page %}{% endblock %}</div>
+        {% block actions_entete %}{% endblock %}
+    </header>
+    <div class="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+        {% include "composants/messages.html" %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+{% endblock %}

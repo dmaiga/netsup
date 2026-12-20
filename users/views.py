@@ -6,12 +6,13 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from controles.indicateurs import VISITES_MIN_SEMAINE, bornes_semaine
 from controles.models import ControleSite, PointageAgent
 from sites.models import AffectationAgent, Site
-from users.forms import UserForm
+from users.forms import TechnicienForm, UserForm
 from users.models import Technicien, User
 from users.permissions import backoffice_requis, superviseur_requis
 
@@ -42,6 +43,11 @@ def login_view(request):
 
             login(request, user)
 
+            suivant = request.POST.get("next", "")
+            if suivant and url_has_allowed_host_and_scheme(
+                suivant, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            ):
+                return redirect(suivant)
             return redirect(redirect_dashboard(user))
 
         else:
@@ -50,6 +56,7 @@ def login_view(request):
     return render(request, "users/auth/login.html")
 
 
+@require_POST
 def logout_view(request):
 
     logout(request)
@@ -100,60 +107,29 @@ def user_list(request):
 
 @backoffice_requis
 def user_detail(request, pk):
-
-    user = get_object_or_404(User, pk=pk)
-
-    return render(request, "users/user/detail.html", {"user": user})
+    compte = get_object_or_404(User, pk=pk)
+    return render(request, "users/user/detail.html", {"compte": compte})
 
 
 @backoffice_requis
 def user_create(request):
-
-    if request.method == "POST":
-        form = UserForm(request.POST, request.FILES)
-
-        if form.is_valid():
-            user = form.save(commit=False)
-
-            password = form.cleaned_data.get("password")
-
-            if password:
-                user.set_password(password)
-
-            user.save()
-
-            return redirect("user_list")
-
-    else:
-        form = UserForm()
-
+    form = UserForm(request.POST or None, request.FILES or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Compte créé.")
+        return redirect("user_list")
     return render(request, "users/user/create.html", {"form": form})
 
 
 @backoffice_requis
 def user_update(request, pk):
-
-    user = get_object_or_404(User, pk=pk)
-
-    if request.method == "POST":
-        form = UserForm(request.POST, request.FILES, instance=user)
-
-        if form.is_valid():
-            user = form.save(commit=False)
-
-            password = form.cleaned_data.get("password")
-
-            if password:
-                user.set_password(password)
-
-            user.save()
-
-            return redirect("user_list")
-
-    else:
-        form = UserForm(instance=user)
-
-    return render(request, "users/user/create.html", {"form": form, "user": user})
+    compte = get_object_or_404(User, pk=pk)
+    form = UserForm(request.POST or None, request.FILES or None, instance=compte)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Compte mis à jour.")
+        return redirect("user_list")
+    return render(request, "users/user/create.html", {"form": form, "compte": compte})
 
 
 @require_POST
@@ -185,38 +161,23 @@ def user_soft_delete(request, pk):
 
 @backoffice_requis
 def technicien_create(request):
-    if request.method == "POST":
-        Technicien.objects.create(
-            nom=request.POST.get("nom"),
-            prenom=request.POST.get("prenom"),
-            telephone=request.POST.get("telephone"),
-            type_contrat=request.POST.get("type_contrat"),
-            photo=request.FILES.get("photo"),
-            actif=True,
-        )
-        return redirect("user_list")  # Retourne à ta liste unique
-
-    return render(request, "users/user/tech_form.html")
+    form = TechnicienForm(request.POST or None, request.FILES or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Technicien créé.")
+        return redirect("user_list")
+    return render(request, "users/user/tech_form.html", {"form": form})
 
 
-# Modifier un technicien
 @backoffice_requis
 def technicien_update(request, pk):
     tech = get_object_or_404(Technicien, pk=pk)
-
-    if request.method == "POST":
-        tech.nom = request.POST.get("nom")
-        tech.prenom = request.POST.get("prenom")
-        tech.telephone = request.POST.get("telephone")
-        tech.type_contrat = request.POST.get("type_contrat")
-
-        if request.FILES.get("photo"):
-            tech.photo = request.FILES.get("photo")
-
-        tech.save()
+    form = TechnicienForm(request.POST or None, request.FILES or None, instance=tech)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Technicien mis à jour.")
         return redirect("user_list")
-
-    return render(request, "users/user/tech_form.html", {"tech": tech})
+    return render(request, "users/user/tech_form.html", {"form": form, "tech": tech})
 
 
 # Désactiver un technicien (Soft Delete)
@@ -232,10 +193,8 @@ def technicien_soft_delete(request, pk):
 @backoffice_requis
 def technicien_detail(request, pk):
     tech = get_object_or_404(Technicien, pk=pk)
-    # On récupère le site actuel s'il existe
-    site_actuel = getattr(tech, "site", None)
-
-    return render(request, "users/user/tech_detail.html", {"tech": tech, "site_actuel": site_actuel})
+    affectations = tech.affectations.select_related("site").order_by("-actif", "-date_debut")
+    return render(request, "users/user/tech_detail.html", {"tech": tech, "affectations": affectations})
 
 
 @backoffice_requis
@@ -473,6 +432,7 @@ def admin_rapport_detail(request, pk):
     context = {
         "rapport": rapport,
         "techniciens_affectes": techniciens_affectes,
+        "pointages": rapport.pointages.select_related("technicien").order_by("technicien__nom"),
     }
     return render(request, "users/direction/rapport/rapport_detail.html", context)
 

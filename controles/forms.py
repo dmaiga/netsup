@@ -15,25 +15,25 @@ class ControleSiteForm(forms.ModelForm):
             "photo_site",
         ]
         widgets = {
-            "etat_proprete": forms.Select(attrs={"class": "select select-bordered w-full font-semibold"}),
-            "incident": forms.CheckboxInput(attrs={"class": "toggle toggle-error toggle-lg"}),
+            "etat_proprete": forms.Select(attrs={"class": "select w-full"}),
+            "incident": forms.CheckboxInput(attrs={"class": "input", "role": "switch", "x-model": "incident"}),
             "observations": forms.Textarea(
                 attrs={
-                    "class": "textarea textarea-bordered w-full",
+                    "class": "textarea",
                     "rows": "3",
                     "placeholder": "Notes complémentaires...",
                 }
             ),
             "problemes": forms.Textarea(
                 attrs={
-                    "class": "textarea textarea-bordered border-error w-full",
+                    "class": "textarea",
                     "rows": "3",
                     "placeholder": "Précisez la nature du problème (sécurité, propreté, matériel...)...",
                 }
             ),
             "photo_site": forms.FileInput(
                 attrs={
-                    "class": "file-input file-input-bordered file-input-primary w-full",
+                    "class": "input",
                     "accept": "image/*",
                     "capture": "environment",
                 }
@@ -65,22 +65,20 @@ class PointageAgentForm(forms.Form):
 
     technicien_id = forms.IntegerField(widget=forms.HiddenInput())
     nom_affiche = forms.CharField(
-        required=False, widget=forms.TextInput(attrs={"class": "input input-sm w-full", "readonly": "readonly"})
+        required=False, widget=forms.TextInput(attrs={"class": "input", "readonly": "readonly"})
     )
     present = forms.BooleanField(
-        required=False, widget=forms.CheckboxInput(attrs={"class": "checkbox checkbox-success checkbox-lg"})
+        required=False, widget=forms.CheckboxInput(attrs={"class": "input", "role": "switch", "x-model": "present"})
     )
     motif_absence = forms.ChoiceField(
         choices=PointageAgent.MOTIF_ABSENCE,
         required=False,
-        widget=forms.Select(attrs={"class": "select select-bordered select-sm w-full"}),
+        widget=forms.Select(attrs={"class": "select w-full"}),
     )
     commentaire = forms.CharField(
         required=False,
         max_length=200,
-        widget=forms.TextInput(
-            attrs={"class": "input input-bordered input-sm w-full", "placeholder": "Commentaire optionnel..."}
-        ),
+        widget=forms.TextInput(attrs={"class": "input", "placeholder": "Commentaire optionnel..."}),
     )
 
 
