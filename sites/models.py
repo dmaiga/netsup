@@ -1,6 +1,5 @@
 #site/models
 from django.db import models
-from netsup.settings import URL_QR
 import qrcode
 from io import BytesIO
 from django.core.files import File
@@ -66,7 +65,7 @@ class Site(models.Model):
             return f"{base_code}-{next_number}"
 
     def generate_qr_code(self):
-        url = f"{URL_QR}/{self.id}"
+        url = f"{settings.URL_QR}/{self.id}"
         qr = qrcode.make(url)
         buffer = BytesIO()
         qr.save(buffer, format="PNG")

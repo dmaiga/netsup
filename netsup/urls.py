@@ -19,11 +19,14 @@ from django.urls import path,include
 from django.conf import settings
 from django.conf.urls.static import static
 from users.views import login_view,logout_view
+from controles.views import scan_redirect
 urlpatterns = [
 
     path('admin/', admin.site.urls),
     path("",  login_view, name="login"),
     path("logout/", logout_view, name="logout"),
+    # Cible des QR codes déjà imprimés (URL_QR/<id>)
+    path("scan/<int:site_id>/", scan_redirect, name="scan_qr"),
     path("user/",include("users.urls")),
     path("site/",include("sites.urls")) ,
     path("controles/",include("controles.urls")) ,

@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,14 +22,20 @@ load_dotenv(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "unsafe-dev-secret-key"
-)
-
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "False") == "True"
+
+
+def env_obligatoire(nom, defaut_dev=None):
+    """Lit une variable d'environnement ; hors debug, son absence empêche le démarrage."""
+    valeur = os.getenv(nom)
+    if valeur:
+        return valeur
+    if DEBUG and defaut_dev is not None:
+        return defaut_dev
+    raise ImproperlyConfigured(f"Variable d'environnement obligatoire manquante : {nom}")
+
+
+SECRET_KEY = env_obligatoire("SECRET_KEY", "unsafe-dev-secret-key")
 
 ALLOWED_HOSTS = os.getenv(
     "ALLOWED_HOSTS",
@@ -38,7 +45,27 @@ ALLOWED_HOSTS = os.getenv(
 
 
 
-URL_QR = "https://netsup.antares-rh.com/scan"
+# Base des URL inscrites dans les QR codes des sites : <URL_QR>/<id du site>
+URL_QR = env_obligatoire("URL_QR", "http://127.0.0.1:8000/scan").rstrip("/")
+
+CSRF_TRUSTED_ORIGINS = [o for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+
+# Sessions : durée bornée, cookies inaccessibles au JavaScript
+SESSION_COOKIE_AGE = int(os.getenv("SESSION_COOKIE_AGE", str(12 * 3600)))
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+if not DEBUG:
+    # Derrière Nginx, qui termine le TLS et transmet X-Forwarded-Proto
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "True") == "True"
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # HSTS court par défaut : à allonger quand le HTTPS est confirmé sur tous les sous-domaines
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
 
 
 # Application definition
@@ -164,12 +191,15 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
-
-
-# Créer le dossier media s'il n'existe pas
-if not os.path.exists(MEDIA_ROOT):
-    os.makedirs(MEDIA_ROOT)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Manifeste (noms hachés) en production seulement : il exige collectstatic
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
 
 
 # Default primary key field type
