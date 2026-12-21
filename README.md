@@ -29,6 +29,7 @@ Production : `npm ci && npm run build` puis `python manage.py collectstatic`. Va
 | Savoir comment on code ici | [rules/CONVENTIONS.md](rules/CONVENTIONS.md) |
 | Savoir ce qui reste à faire | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Comprendre le besoin métier (V1.1) | [docs/SPECIFICATION_FONCTIONNELLE.md](docs/SPECIFICATION_FONCTIONNELLE.md) |
+| Savoir pour qui on construit et leurs parcours | [docs/PARCOURS_UTILISATEURS.md](docs/PARCOURS_UTILISATEURS.md) |
 | Comprendre comment c'est construit | [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) |
 | Vérifier la sécurité, les sauvegardes | [docs/architecture/SECURITY.md](docs/architecture/SECURITY.md) |
 | Retrouver pourquoi on a décidé X | [docs/JOURNAL_DECISIONS.md](docs/JOURNAL_DECISIONS.md) |
