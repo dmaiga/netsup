@@ -9,6 +9,10 @@ Rôles, parcours et priorités : [PARCOURS_UTILISATEURS.md](PARCOURS_UTILISATEUR
 ### Phase 4 : rôles, fonctions et parcours
 Ordre des [priorités du cadrage](PARCOURS_UTILISATEURS.md#5-priorités) du 2026-12-21.
 
+Design
+- [ ] Ébauche du design system et des écrans terrain et backoffice avec Claude Design ([brief](BRIEF_DESIGN_2026-12-21.md)), puis intégration dans les templates
+- [ ] Compteurs de nouveautés : context processor et rafraîchissement HTMX périodique (pas d'ASGI nécessaire)
+
 Fonctions de la direction
 - [ ] Fonctions par groupes et permissions : responsable des opérations, commercial, dirigeant informé
 - [ ] Navigation et accès filtrés par fonction ; admin : tout le backoffice
