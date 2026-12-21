@@ -2,90 +2,98 @@
 
 > Profil : tous. Régime : vivant. Seul document avec des cases à cocher.
 
-Périmètre de la V1 et choix techniques : [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md) (entrées du 2026-12-20). Failles citées (F1 à F13) : [SECURITY.md](architecture/SECURITY.md), section 9. Détail des constats : [audit 2026-12-20](audits/AUDIT_2026-12-20.md).
-
-Ordre des phases : du moins risqué au plus risqué. Une phase ne commence que si la précédente est livrée, sauf mention contraire.
+Rôles, parcours et priorités : [PARCOURS_UTILISATEURS.md](PARCOURS_UTILISATEURS.md). Choix techniques et décisions : [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md). Failles citées (F1 à F13) : [SECURITY.md](architecture/SECURITY.md), section 9. Constats de départ : [audit 2026-12-20](audits/AUDIT_2026-12-20.md).
 
 ## En cours
 
-### Phase 0 : sécuriser l'existant
-- [x] F1 : `@login_required` sur les vues de gestion des comptes
-- [x] F2 : contrôle de rôle centralisé (décorateur ou mixin) sur tout le backoffice
-- [x] Tests de permission par rôle sur chaque vue (anonyme, superviseur, administration, direction)
-- [x] F5 : actions d'écriture en POST (désactivation, suppression, retrait d'affectation, résolution d'incident)
-- [x] F6 : démarrage refusé sans `SECRET_KEY` hors debug ; `URL_QR` lu dans l'environnement
-- [x] F8 : réglages HTTPS (HSTS, redirection SSL, cookies sécurisés)
-- [x] F11 : validation par formulaire dans `admin_site_detail` et `couverture_hebdo`
-- [x] F13 : retirer les données personnelles réelles et le mot de passe faible des commandes d'amorçage ; supprimer les commandes `old_seed_*`
+### Phase 4 : rôles, fonctions et parcours
+Ordre des [priorités du cadrage](PARCOURS_UTILISATEURS.md#5-priorités) du 2026-12-21.
+
+Fonctions de la direction
+- [ ] Fonctions par groupes et permissions : responsable des opérations, commercial, dirigeant informé
+- [ ] Navigation et accès filtrés par fonction ; admin : tout le backoffice
+- [ ] Responsable des opérations en lecture seule sur les sites, les équipes et les affectations
+- [ ] Espace de paramétrage réservé à l'admin (comptes, rôles, fonctions)
+
+Visites et indicateurs
+- [ ] Fréquence de visite obligatoire par site, saisie par le superviseur, à la place du quota fixe
+- [ ] Indicateurs recalculés sur cette fréquence (couverture, retards, tableau de bord)
+- [ ] Décider le dénominateur du taux de présence (techniciens prévus ou pointés)
+
+Superviseur
+- [ ] Écran « À visiter » : sites dont une visite est due en tête, bouton Pointer
+- [ ] Barre d'onglets mobile : À visiter · Pointer · Historique · Sites et équipes
+- [ ] Fréquence de visite dans la création et la modification d'un site
+- [ ] Fiche technicien complète côté superviseur (identité, contact, historique)
+- [ ] État de ses incidents visible dans l'historique
+
+Responsable des opérations
+- [ ] Écran « À traiter » : sites en retard, absences à couvrir, incidents ouverts, pointages suspects
+- [ ] Comparaison de la position du pointage avec celle du site, seuil d'écart à fixer
+- [ ] Contact du superviseur depuis chaque ligne à traiter
+- [ ] Clôture d'un incident avec commentaire et auteur
+
+Commercial
+- [ ] Boîte de réception des devis et des messages, nouvelles demandes en tête, marquage « traitée »
+- [ ] Adresse du prospect cliquable pour répondre depuis la messagerie professionnelle
+- [ ] Notifications des nouvelles demandes envoyées aux membres de la fonction commercial
+
+Dirigeant informé
+- [ ] Résumé périodique et alertes préparés par l'application, envoyés après validation du responsable des opérations
+- [ ] Écran Synthèse avec comparaison à la période précédente (ECharts)
+
+Site public
+- [ ] Bouton WhatsApp (numéro à fournir)
+
+Organisation du code (accord du 2026-12-20, à mener au fil de la phase)
+- [ ] App `rapports` : tableaux de bord, couverture, présence, rapports, incidents, « À traiter », synthèse
+- [ ] Adresses regroupées en `/backoffice/` et `/terrain/`, avec redirection des anciennes
+- [ ] Notifications des messages de contact déplacées de `devis` vers `vitrine`
 
 ## Ensuite
 
-### Phase 1 : socle technique
-- [x] F3 : Django 5.2 LTS, sqlparse, setuptools et Pillow à jour ; `check --deploy` propre (sauf HSTS des sous-domaines, volontaire)
-- [x] `ruff check --fix` sur tout le code, retrait de `tomlkit`
-- [x] CI : ruff et pip-audit en plus des tests
-- [x] pytest-django
-- [x] Couche de services par domaine ; enregistrement d'un contrôle dans une transaction atomique
-- [x] Une seule définition de la semaine et du quota (controles/indicateurs.py)
-- [ ] Décider le plafonnement de la couverture et le dénominateur du taux de présence
-- [x] `STORAGES` avec django-storages (système de fichiers en développement)
-- [x] F4 : médias privés servis par Nginx (X-Accel-Redirect) après contrôle de connexion
-- [ ] Décider l'accès aux médias par ressource (superviseur limité aux photos de ses sites)
-- [x] F12 : taille maximale des fichiers envoyés
-- [x] F9 : django-axes sur la connexion
-- [x] Endpoint /health, logs JSON sans donnée confidentielle
-- [x] Suivi des erreurs : SDK installé (SENTRY_DSN)
-- [ ] Choisir le serveur de suivi des erreurs : Sentry hébergé ou GlitchTip sur le VPS
-- [x] File de tâches : django-q2 (service deploy/netsup-qcluster.service)
-- [x] Scripts de sauvegarde chiffrée, de rapatriement et de vérification (deploy/)
-- [ ] Sur le VPS : générer la paire GPG sur le poste local, installer les scripts en cron, tester une restauration (SECURITY section 8)
+### Phase 5 : PWA des superviseurs, pointage hors ligne
+- [ ] Recenser les téléphones des superviseurs (Android ou iPhone) : Background Sync n'existe pas sur iOS
+- [ ] Manifeste et service worker Workbox, application installable
+- [ ] API de synchronisation DRF sous /api/v1/ (session Django et CSRF), schéma OpenAPI
+- [ ] Pointage hors ligne en Alpine.js avec Dexie.js, heure réelle du passage conservée, état de l'envoi visible
+- [ ] UUID généré sur l'appareil, envois rejoués sans doublon, revalidation serveur du pointage (F7)
+- [ ] Compléments facultatifs hors ligne : photos compressées sur l'appareil, photo de la fiche de présence, incident
+- [ ] Tests Playwright du parcours hors ligne
+- [ ] Mettre à jour SECURITY.md pour l'API exposée (périmètre, CORS, tests du schéma)
 
-### Phase 2 : socle frontend
-- [x] Vite avec django-vite, Tailwind CSS v4, Basecoat UI
-- [x] Lucide embarqué, version figée (F10)
-- [x] HTMX, Alpine.js, django-template-partials
-- [x] Gabarits de base Basecoat : racine, backoffice, superviseur (le gabarit du site public vient en phase 3)
-- [x] Réécriture des templates daisyUI existants en Basecoat (coût accepté au journal)
-
-### Phase 3 : site vitrine et demande de devis
-- [x] Apps `vitrine` et `devis` ; site public à la racine, connexion déplacée à `/connexion/`
-- [x] Pages accueil, devis, contact, remerciement, données personnelles
-- [x] Formulaires de devis et de contact : prénom, nom, e-mail, téléphone, besoin ; champ piège anti-robots, 5 envois par heure et par adresse IP
-- [x] Notification par e-mail via la file de tâches (destinataires : NOTIFICATIONS_EMAIL)
+### Site public : contenu et mise en ligne
 - [ ] Remplacer le contenu provisoire de vitrine/contenu.py (coordonnées, textes, services) par les informations de NETSUP
 - [ ] Remplacer l'illustration de l'accueil par une photo NETSUP (IMAGE_ACCUEIL dans vitrine/contenu.py)
 - [ ] Valider le texte de la page « Données personnelles »
 - [ ] Choisir le fournisseur d'e-mail transactionnel et renseigner les variables EMAIL_*
-- [ ] Classer les données de devis et de contact dans SECURITY section 1
 - [ ] Servir le site public sur le domaine principal et l'espace pro sur un sous-domaine (configuration Nginx)
 
-### Phase 4 : backoffice d'exploitation
-- [ ] Backoffice sur un sous-domaine, en HTMX
-- [ ] Traitement des devis reçus : écran du backoffice ; statuts provisoires nouvelle, en cours, traitée (consultables dès maintenant dans /admin/) <à renseigner : circuit de traitement>
-- [ ] Tableaux rendus par le serveur (tri, filtres, pagination)
-- [ ] Tableaux de bord ECharts (couverture, présence, incidents, qualité)
-- [ ] Écran d'activité des superviseurs
+### Exploitation et sécurité
+- [ ] Décider l'accès aux médias par ressource (superviseur limité aux photos de ses sites)
+- [ ] Choisir le serveur de suivi des erreurs : Sentry hébergé ou GlitchTip sur le VPS
+- [ ] Sur le VPS : générer la paire GPG sur le poste local, installer les scripts de sauvegarde en cron, tester une restauration (SECURITY section 8)
+- [ ] Classer les données dans SECURITY section 1, dont les demandes de devis et de contact
 - [ ] Export des rapports (CSV ou PDF), généré par la file de tâches
-- [x] Création et modification de technicien (formulaire du backoffice)
-
-### Phase 5 : PWA des superviseurs
-- [ ] Recenser les téléphones des superviseurs (Android ou iPhone) : Background Sync n'existe pas sur iOS
-- [ ] Manifeste et service worker Workbox, application installable
-- [ ] API de synchronisation DRF sous /api/v1/ (session Django et CSRF), schéma OpenAPI
-- [ ] Parcours « faire un contrôle » hors ligne en Alpine.js avec Dexie.js
-- [ ] UUID généré sur l'appareil, envois rejoués sans doublon, revalidation serveur du pointage (F7)
-- [ ] Photos compressées sur l'appareil, photo de la fiche de présence
-- [ ] QR code et scan : URL encodée correcte, accès à la page de scan, redirection vers la connexion
-- [ ] Tests Playwright du parcours hors ligne
-- [ ] Mettre à jour SECURITY.md pour l'API exposée (périmètre, CORS, tests du schéma)
 
 ### Avant la mise en production
 - [ ] Créer docs/GO_LIVE.md et docs/RUNBOOK_INCIDENT.md
-- [ ] Renseigner les statuts de SECURITY.md, dont la classification des données
+- [ ] Renseigner les statuts de SECURITY.md
 - [ ] Déclaration des traitements de données personnelles à l'APDP
 
+## Fait
+
+- [x] Phase 0, sécuriser l'existant : rôle exigé sur chaque vue, actions d'écriture en POST, secrets obligatoires, réglages HTTPS, validation des entrées, pointage limité aux techniciens du site, commandes d'amorçage sans données réelles, tests de permission (F1, F2, F5 à F8, F11, F13)
+- [x] Phase 1, socle technique : Django 5.2 LTS (F3), ruff, pytest et pip-audit en CI, services et indicateurs centralisés, stockage via STORAGES, médias privés (F4), taille des envois (F12), django-axes (F9), /health, logs JSON, SDK Sentry, file de tâches django-q2, scripts de déploiement et de sauvegarde
+- [x] Phase 2, socle frontend : Vite, Tailwind CSS v4, Basecoat, HTMX, Alpine.js, Lucide embarqué (F10), toutes les pages réécrites ; création de technicien et modification de compte corrigées
+- [x] Phase 3, site vitrine : pages publiques, formulaires de devis et de contact protégés, notification par e-mail, connexion déplacée à `/connexion/`
+- [x] QR codes imprimés pris en charge (`/scan/<id>/`, retour au pointage après connexion)
+- [x] Cadrage des rôles et des parcours utilisateurs (2026-12-21)
+
 ## Reporté
-- Gestion administrative et RH (profils RH, contrats, congés) : après la V1, voir [SPECIFICATION_FONCTIONNELLE.md](SPECIFICATION_FONCTIONNELLE.md), section 9.
-- Remplacement du système de fichiers par un stockage objet en production : le moment reste à décider ; le code y est préparé en phase 1.
+- CRM commercial (suivi, relances, montants) : V2, la boîte de réception suffit pour démarrer.
+- Fonctions RH, comptabilité et stock de la direction ; gestion administrative et RH des techniciens : après la V1, voir [SPECIFICATION_FONCTIONNELLE.md](SPECIFICATION_FONCTIONNELLE.md), section 9.
+- App `personnel` pour les techniciens : à reconsidérer quand les fonctions RH arrivent ; le superviseur gère ses techniciens dans l'existant.
+- Remplacement du système de fichiers par un stockage objet en production : le code y est préparé.
 - Tabulator : seulement pour une vraie grille éditable de plusieurs milliers de lignes.
-- Celery et Redis : seulement si le volume de tâches dépasse la file PostgreSQL.
+- Celery et Redis : seulement si le volume de tâches dépasse la file django-q2.
